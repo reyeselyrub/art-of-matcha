@@ -19,3 +19,13 @@
 .legend { padding:0;margin-bottom:14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600 }
 .chips { display:flex;flex-wrap:wrap;gap:8px }
 .chip { height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font-size:14px;transition:all .25s }
+
+/* Reset — a light pill in the preview card's corner, styled like the section's other outline controls */
+.reset { position:absolute;top:18px;right:18px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px 0 11px;border-radius:999px;border:1px solid rgba(48,43,40,.25);background:transparent;color:var(--aom-ink);font-size:12.5px;letter-spacing:.02em;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s,color .25s }
+.reset:hover:not(:disabled) { border-color:var(--aom-matcha);background:var(--aom-sage-pale);color:var(--aom-matcha) }
+.reset:disabled { opacity:.38;cursor:default }
+
+/* On phones the section is one column: let the preview scroll with the page so it never covers the options */
+@media (max-width: 819.98px) {
+  .previewCard { position:relative;top:auto }
+}

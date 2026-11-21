@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { PICKUP_CAFE } from '../../data/content';
 import { formatPrice } from '../../domain/money';
 import { pickupOptions } from '../../domain/pickup';
@@ -22,6 +22,12 @@ export function CheckoutPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const idempotencyKey = useRef(newKey());
   const times = useMemo(() => pickupOptions(new Date(), PICKUP_CAFE.hours), []);
+  const [attempt, setAttempt] = useState(0);
+
+  // after a failed submit, move focus to the first field that needs attention (right after render)
+  useLayoutEffect(() => {
+    if (attempt) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [attempt]);
 
   const set = (k: keyof CheckoutFields) => (e: { target: { value: string } }) => {
     const v = e.target.value;
@@ -35,8 +41,7 @@ export function CheckoutPage() {
     const err = validateCheckout(fields);
     if (Object.keys(err).length) {
       setErrors(err);
-      // move focus to the first field that needs attention
-      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      setAttempt((n) => n + 1);
       return;
     }
     setErrors({});

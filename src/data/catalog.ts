@@ -5,7 +5,7 @@
 
 export type CategoryId = 'cloud' | 'classics' | 'sweets';
 export type MilkId = 'whole' | 'oat' | 'almond' | 'coconut';
-export type ExtraId = 'sfoam' | 'vfoam' | 'shot' | 'puree';
+export type ExtraId = 'sfoam' | 'vfoam' | 'bfoam' | 'shot' | 'puree' | 'bpuree';
 export type Sweetness = 'Unsweetened' | 'Light' | 'Regular' | 'Extra Sweet';
 
 export interface Category {
@@ -54,11 +54,12 @@ export interface Extra {
   price: number;
 }
 
+/** `color` is the milk's shade in the builder preview: subtly different whites and creams. */
 export const MILKS: readonly Milk[] = [
-  { id: 'whole', name: 'Whole Milk', price: 0, color: '#FCF7EE' },
-  { id: 'oat', name: 'Oat Milk', price: 75, color: '#EEDFC6' },
-  { id: 'almond', name: 'Almond Milk', price: 75, color: '#F2E6D5' },
-  { id: 'coconut', name: 'Coconut Milk', price: 75, color: '#FFFDF8' },
+  { id: 'whole', name: 'Whole Milk', price: 0, color: '#FAF5EA' },
+  { id: 'oat', name: 'Oat Milk', price: 75, color: '#F0E1C8' },
+  { id: 'almond', name: 'Almond Milk', price: 75, color: '#F4E9D9' },
+  { id: 'coconut', name: 'Coconut Milk', price: 75, color: '#FFFEFA' },
 ];
 
 export const SWEETNESS: readonly Sweetness[] = ['Unsweetened', 'Light', 'Regular', 'Extra Sweet'];
@@ -66,8 +67,10 @@ export const SWEETNESS: readonly Sweetness[] = ['Unsweetened', 'Light', 'Regular
 export const EXTRAS: readonly Extra[] = [
   { id: 'sfoam', name: 'Strawberry Cold Foam', price: 125 },
   { id: 'vfoam', name: 'Vanilla Cold Foam', price: 125 },
+  { id: 'bfoam', name: 'Blueberry Foam', price: 125 },
   { id: 'shot', name: 'Extra Matcha Shot', price: 150 },
   { id: 'puree', name: 'Strawberry Purée', price: 75 },
+  { id: 'bpuree', name: 'Blueberry Purée', price: 75 },
 ];
 
 export const CATEGORIES: readonly Category[] = [
@@ -87,7 +90,7 @@ const pastry = (p: Omit<PastryProduct, 'type' | 'badge' | 'flavor'>): PastryProd
 
 export const PRODUCTS: readonly Product[] = [
   drink({ id: 'strawberry-cloud', cat: 'cloud', name: 'Strawberry Cloud Matcha', price: 750, badge: 'Bestseller', desc: 'Ceremonial-style matcha, creamy milk, strawberry purée, and fluffy strawberry cold foam.', flavor: 'Sweet · Creamy · Fruity', tint: '#E8B7BC', foam: '#EFC3C7', baseMilk: 'whole', includes: ['sfoam', 'puree'] }),
-  drink({ id: 'blueberry-dream', cat: 'cloud', name: 'Blueberry Dream Matcha', price: 775, badge: 'New', desc: 'Vibrant matcha layered with silky milk, blueberry compote, and delicate blueberry cold foam.', flavor: 'Fruity · Smooth · Dreamy', tint: '#D5D0E8', foam: '#D3CCE8', baseMilk: 'whole' }),
+  drink({ id: 'blueberry-dream', cat: 'cloud', name: 'Blueberry Dream Matcha', price: 775, badge: 'New', desc: 'Vibrant matcha layered with silky milk, blueberry compote, and delicate blueberry cold foam.', flavor: 'Fruity · Smooth · Dreamy', tint: '#D5D0E8', foam: '#D3CCE8', baseMilk: 'whole', includes: ['bfoam', 'bpuree'] }),
   drink({ id: 'vanilla-cloud', cat: 'cloud', name: 'Vanilla Cloud Matcha', price: 725, desc: 'Rich matcha, creamy oat milk, Madagascar vanilla, and a pillow-soft vanilla cold foam.', flavor: 'Soft · Sweet · Comforting', tint: '#F1E6CF', foam: '#F5EAD2', baseMilk: 'oat', includes: ['vfoam'] }),
   drink({ id: 'everyday', cat: 'classics', name: 'The Everyday Matcha', price: 575, desc: 'Classic iced matcha with your choice of milk.', tint: '#DDE5C9', baseMilk: 'whole' }),
   drink({ id: 'honey-glow', cat: 'classics', name: 'Honey Glow Matcha', price: 625, desc: 'Matcha sweetened with golden honey.', tint: '#EEDFB8', baseMilk: 'whole' }),

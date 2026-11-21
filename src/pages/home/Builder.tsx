@@ -16,6 +16,8 @@ export function Builder() {
   const found = findProduct(api.config.pid);
   const product: DrinkProduct = found && isDrink(found) ? found : DRINKS[0];
   const total = unitPrice(product, api.config);
+  const c = api.config;
+  const isDefault = c.milk === product.baseMilk && c.sweet === 'Regular' && !Object.values(c.extras).some(Boolean);
 
   return (
     <section className={s.build} id="build" aria-labelledby="build-h">
@@ -26,6 +28,20 @@ export function Builder() {
         </div>
         <div className={s.grid}>
           <div className={s.previewCard}>
+            <button
+              type="button"
+              className={s.reset}
+              onClick={() => api.reset(product)}
+              disabled={isDefault}
+              aria-label={`Reset ${product.name} to its recipe`}
+              title="Back to the recipe: default milk, regular sweetness, no extras"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+                <path d="M4 4v4.5h4.5" />
+              </svg>
+              Reset
+            </button>
             <CupPreview product={product} config={api.config} />
             <p className={s.previewNote}>live preview · illustrative</p>
             <div className={s.summary}>
