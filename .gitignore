@@ -1,0 +1,13 @@
+# dependencies & builds (for the upcoming React app)
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+# env & local
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db

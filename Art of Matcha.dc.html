@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=Caveat:wght@500;600&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+html,body{margin:0;background:#FFF9F1;color:#302B28;overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:#34472C;text-decoration:none}a:hover{color:#718C45}
+:focus-visible{outline:2px solid #34472C;outline-offset:3px}
+::selection{background:#E8B7BC;color:#302B28}
+input::placeholder,textarea::placeholder{color:rgba(48,43,40,.5)}
+@keyframes aomScroll{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+@keyframes aomSpin{to{transform:rotate(360deg)}}
+@keyframes aomUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div style="font-family:'DM Sans',system-ui,sans-serif;color:#302B28;background:#FFF9F1;min-height:100vh;position:relative">
+
+<sc-if value="{{ showGrain }}" hint-placeholder-val="{{ true }}">
+  <div aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 200; opacity: .09; mix-blend-mode: multiply; background-image: {{ grainBg }}; left: 5px; top: 9px"></div>
+</sc-if>
+
+<header style="position:fixed;top:0;left:0;right:0;z-index:100;background:{{ navBg }};border-bottom:1px solid {{ navBorder }};transition:background .45s ease,border-color .45s ease">
+  <nav aria-label="Main" style="max-width:1440px;margin:0 auto;height:72px;padding:0 clamp(16px,4vw,56px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px">
+    <button onClick="{{ goHome }}" aria-label="Art of Matcha, home" style="justify-self:start;background:none;border:0;padding:6px 0;cursor:pointer;display:flex;align-items:baseline;gap:7px;color:#302B28">
+      <span style="font-size: 12.5px; letter-spacing: .34em; font-weight: 600">ART OF</span>
+      <span style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:30px;font-weight:500;line-height:1;color:#34472C">Matcha</span>
+    </button>
+    <sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;gap:clamp(18px,2.6vw,40px)">
+        <sc-for list="{{ navLinks }}" as="l" hint-placeholder-count="4">
+          <button onClick="{{ l.onClick }}" aria-current="{{ l.current }}" style="background:none;border:0;cursor:pointer;padding:8px 0;font-size:14px;letter-spacing:.02em;color:#302B28;border-bottom:1px solid {{ l.line }};transition:border-color .3s" style-hover="border-bottom-color:#302B28">{{ l.label }}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ mob }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+    <div style="justify-self:end;display:flex;align-items:center;gap:4px">
+      <button onClick="{{ openSearch }}" aria-label="Search the menu" style="width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .25s" style-hover="background:rgba(48,43,40,.07)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+      </button>
+      <sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ toggleAccount }}" aria-label="Account" aria-expanded="{{ accountExpanded }}" style="width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .25s" style-hover="background:rgba(48,43,40,.07)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"></circle><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"></path></svg>
+        </button>
+      </sc-if>
+      <button ref="{{ basketRef }}" onClick="{{ openBasket }}" aria-label="{{ basketLabel }}" style="position:relative;height:44px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(48,43,40,.2);background:#FFF9F1;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .25s,border-color .25s" style-hover="border-color:#302B28">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 10.5C7.5 6 9.5 3.5 12 3.5s4.5 2.5 4.5 7"></path><path d="M3 10.5h18l-1.8 8.2a2 2 0 0 1-2 1.6H6.8a2 2 0 0 1-2-1.6z"></path><path d="M4.3 14.5h15.4M9.2 10.5l.5 9.8M14.8 10.5l-.5 9.8"></path></svg>
+        <span style="min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E8B7BC;font-size:12px;font-weight:600;display:grid;place-items:center">{{ cartCount }}</span>
+      </button>
+      <sc-if value="{{ mob }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ openMenu }}" aria-label="Open menu" aria-expanded="{{ menuExpanded }}" style="width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h16M4 16h11"></path></svg>
+        </button>
+      </sc-if>
+    </div>
+  </nav>
+</header>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<main id="home">
+
+  <section ref="{{ heroRef }}" aria-label="Build a Strawberry Cloud Matcha as you scroll" style="position:relative;height:{{ heroLen }};background:#F5DDDE">
+    <div style="position:sticky;top:0;height:100vh;min-height:600px;overflow:hidden;padding:88px clamp(20px,4vw,64px) 48px;display:flex;align-items:center;justify-content:center">
+      <div style="width:100%;max-width:1440px;height:100%;display:flex;flex-wrap:{{ heroWrap }};align-items:center;align-content:center;justify-content:space-between;column-gap:clamp(24px,4vw,64px);row-gap:20px">
+
+        <div style="flex:1 1 300px;min-width:0;display:grid">
+          <div data-h="t1" style="grid-area:1/1;align-self:center">
+            <p style="margin:0 0 clamp(14px,2vw,28px);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500">Strawberry Cloud Matcha · No. 01</p>
+            <h1 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:{{ heroH }};line-height:.88;letter-spacing:-.025em;text-wrap:balance">A Little <em style="font-weight:400;color:#34472C">Cloud</em> of Happiness.</h1>
+            <p style="margin:clamp(18px,2.4vw,32px) 0 0;max-width:36ch;font-size:clamp(15px,1.2vw,18px);line-height:1.6;text-wrap:pretty">Ceremonial-inspired matcha. Dreamy strawberry foam. A whole lot of love.</p>
+          </div>
+          <div data-h="t6" style="grid-area:1/1;align-self:center;opacity:0;pointer-events:none">
+            <p style="margin:0 0 6px;font-family:'Caveat',cursive;font-size:clamp(26px,2.4vw,34px);color:#34472C">ready when you are</p>
+            <h2 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:{{ heroH }};line-height:.88;letter-spacing:-.025em">Meet Your New <em style="font-weight:400;color:#34472C">Obsession.</em></h2>
+            <p style="margin:clamp(18px,2.4vw,28px) 0 clamp(20px,2.4vw,32px);max-width:34ch;font-size:clamp(15px,1.2vw,18px);line-height:1.6">She's sweet. She's creamy. She's a little dramatic.</p>
+            <button onClick="{{ heroCta }}" style="height:56px;padding:0 30px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;font-size:15px;font-weight:500;letter-spacing:.02em;cursor:pointer;transition:transform .3s,background .3s" style-hover="background:#263521;transform:translateY(-2px)">Make It Yours — From $7.50</button>
+          </div>
+        </div>
+
+        <div style="flex:0 0 auto;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px">
+          <sc-if value="{{ usesSeq }}" hint-placeholder-val="{{ false }}">
+            <div style="position:relative;width:clamp(260px,38vw,620px);aspect-ratio:1">
+              <canvas ref="{{ canvasRef }}" aria-label="Strawberry Cloud Matcha being prepared" role="img" style="width:100%;height:100%;display:block"></canvas>
+              <p data-h="loader" style="position:absolute;left:0;right:0;bottom:0;margin:0;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em">Loading frames…</p>
+            </div>
+          </sc-if>
+          <sc-if value="{{ usesCss }}" hint-placeholder-val="{{ true }}">
+            <div data-h="cup" style="position:relative;width:{{ cupW }};aspect-ratio:3/4.1;margin-top:clamp(36px,7vh,90px);transform-origin:50% 100%">
+              <div data-h="stream" style="position:absolute;left:50%;top:-38%;bottom:100%;width:5%;transform:translateX(-50%);border-radius:99px;background:#FBF5EA;opacity:0"></div>
+              <div style="position:absolute;inset:0;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:rgba(255,255,255,.8)"></div>
+              <div style="position:absolute;top:3px;bottom:3px;left:4px;right:4px;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:linear-gradient(90deg,rgba(255,255,255,.45),rgba(255,255,255,.14) 45%,rgba(255,255,255,.38));overflow:hidden">
+                <div data-h="milk" style="position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#FFFBF3,#F7EEDF)"></div>
+                <div data-h="matcha" style="position:absolute;left:0;right:0;bottom:54%;height:0;background:linear-gradient(to top,rgba(113,140,69,0),rgba(113,140,69,.85) 38%,#6A8640 70%,#5E7A38)"></div>
+                <div data-h="foam" style="position:absolute;left:0;right:0;bottom:76%;height:0;background:linear-gradient(#F2CDD0,#EBBEC2)"></div>
+              </div>
+              <div data-h="crown" style="position:absolute;left:3%;right:3%;top:-7%;height:15%;opacity:0;transform:scaleY(0);transform-origin:50% 100%">
+                <div style="position:absolute;left:0;bottom:0;width:42%;aspect-ratio:1;border-radius:50%;background:#F2CDD0"></div>
+                <div style="position:absolute;left:24%;bottom:12%;width:52%;aspect-ratio:1;border-radius:50%;background:#F4D2D5"></div>
+                <div style="position:absolute;right:0;bottom:0;width:44%;aspect-ratio:1;border-radius:50%;background:#EFC6CA"></div>
+                <div style="position:absolute;left:8%;right:8%;bottom:0;height:40%;background:#F2CDD0"></div>
+              </div>
+              <div data-h="ice" style="position:absolute;left:20%;bottom:12%;width:19%;aspect-ratio:1;border-radius:20%;background:rgba(255,255,255,.38);border:1.5px solid rgba(255,255,255,.9);opacity:0"></div>
+              <div data-h="ice" style="position:absolute;left:47%;bottom:16%;width:18%;aspect-ratio:1;border-radius:20%;background:rgba(255,255,255,.34);border:1.5px solid rgba(255,255,255,.9);opacity:0"></div>
+              <div data-h="ice" style="position:absolute;left:31%;bottom:30%;width:18%;aspect-ratio:1;border-radius:20%;background:rgba(255,255,255,.34);border:1.5px solid rgba(255,255,255,.9);opacity:0"></div>
+              <div data-h="ice" style="position:absolute;left:56%;bottom:36%;width:17%;aspect-ratio:1;border-radius:20%;background:rgba(255,255,255,.3);border:1.5px solid rgba(255,255,255,.9);opacity:0"></div>
+              <div aria-hidden="true" style="position:absolute;left:8%;top:5%;bottom:12%;width:4%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,0));transform:rotate(-4.5deg)"></div>
+              <p data-h="cap" aria-hidden="true" style="position:absolute;left:100%;top:40%;margin:0 0 0 14px;white-space:nowrap;font-family:'Caveat',cursive;font-size:clamp(22px,2vw,30px);color:#34472C;opacity:0;transition:opacity .35s"></p>
+            </div>
+            <p style="margin:0;max-width:22ch;font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1.4;letter-spacing:.04em;color:rgba(48,43,40,.7);text-align:center">placeholder preview · hero image sequence plugs in here</p>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ showStages }}" hint-placeholder-val="{{ true }}">
+          <ol aria-label="Preparation stages" style="list-style:none;margin:0;padding:0;flex:0 1 180px;display:flex;flex-direction:column;gap:16px">
+            <li data-stage="0" style="display:flex;gap:16px;align-items:baseline;opacity:1;transition:opacity .35s"><span style="font-size:11px;letter-spacing:.14em;font-weight:500">01</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:24px">Empty cup</span></li>
+            <li data-stage="1" style="display:flex;gap:16px;align-items:baseline;opacity:.35;transition:opacity .35s"><span style="font-size:11px;letter-spacing:.14em;font-weight:500">02</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:24px">Creamy milk</span></li>
+            <li data-stage="2" style="display:flex;gap:16px;align-items:baseline;opacity:.35;transition:opacity .35s"><span style="font-size:11px;letter-spacing:.14em;font-weight:500">03</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:24px">Ice</span></li>
+            <li data-stage="3" style="display:flex;gap:16px;align-items:baseline;opacity:.35;transition:opacity .35s"><span style="font-size:11px;letter-spacing:.14em;font-weight:500">04</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:24px">Matcha</span></li>
+            <li data-stage="4" style="display:flex;gap:16px;align-items:baseline;opacity:.35;transition:opacity .35s"><span style="font-size:11px;letter-spacing:.14em;font-weight:500">05</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:24px">Strawberry cold foam</span></li>
+            <li data-stage="5" style="display:flex;gap:16px;align-items:baseline;opacity:.35;transition:opacity .35s"><span style="font-size:11px;letter-spacing:.14em;font-weight:500">06</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-style:italic">Obsession</span></li>
+          </ol>
+        </sc-if>
+      </div>
+      <div data-h="ind" aria-hidden="true" style="position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px">
+        <span style="font-size:10.5px;letter-spacing:.24em;text-transform:uppercase">Scroll to whisk</span>
+        <span style="position:relative;width:1px;height:44px;background:rgba(48,43,40,.25);overflow:hidden"><span style="position:absolute;left:-2px;top:0;width:5px;height:5px;border-radius:50%;background:#34472C;animation:aomScroll 1.8s ease-in-out infinite"></span></span>
+      </div>
+      <div data-h="bar" aria-hidden="true" style="position:absolute;left:0;bottom:0;height:2px;width:0;background:#34472C"></div>
+    </div>
+  </section>
+
+  <section id="signature" aria-labelledby="sig-h" style="padding:clamp(96px,12vw,180px) 0 clamp(80px,10vw,150px)">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 64px;margin-bottom:clamp(40px,5vw,72px)">
+      <h2 id="sig-h" style="margin:0;flex:1 1 520px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(52px,7.4vw,128px);line-height:.9;letter-spacing:-.025em">Whisked Into <em style="font-weight:400;color:#34472C">Wonderland.</em></h2>
+      <div style="flex:0 1 340px;display:flex;flex-direction:column;gap:22px">
+        <p style="margin:0;font-size:17px;line-height:1.6;text-wrap:pretty">Meet the drinks that make ordinary days a little sweeter.</p>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button onClick="{{ sigPrev }}" aria-label="Previous drinks" style="width:48px;height:48px;border-radius:50%;border:1px solid #302B28;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s" style-hover="background:#302B28;color:#FFF9F1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+          <button onClick="{{ sigNext }}" aria-label="Next drinks" style="width:48px;height:48px;border-radius:50%;border:1px solid #302B28;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s" style-hover="background:#302B28;color:#FFF9F1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+          <button onClick="{{ goMenu }}" style="margin-left:auto;background:none;border:0;border-bottom:1px solid #302B28;padding:6px 0;cursor:pointer;font-size:14px">See the full menu</button>
+        </div>
+      </div>
+    </div>
+    <div ref="{{ sigRef }}" style="display:flex;gap:clamp(18px,2.6vw,40px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 clamp(20px,4vw,64px);padding:0 clamp(20px,4vw,64px) 24px;scrollbar-width:none">
+      <sc-for list="{{ sigProducts }}" as="item" hint-placeholder-count="3">
+        <article style="flex:0 0 clamp(272px,76vw,540px);scroll-snap-align:start;margin-top:{{ item.offset }};display:flex;flex-direction:column;gap:22px">
+          <button onClick="{{ item.onOpen }}" aria-label="{{ item.viewLabel }}" style="position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;cursor:pointer;border-radius:28px;overflow:hidden;background-color:{{ item.tint }};background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 2px,transparent 2px 14px);transition:border-radius .7s cubic-bezier(.2,.7,.2,1)" style-hover="border-radius:280px 280px 28px 28px">
+            <span aria-hidden="true" style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ item.imgBg }}"></span>
+            <sc-if value="{{ item.hasBadge }}"><span style="position:absolute;top:22px;left:22px;padding:7px 14px;border-radius:999px;background:#FFF9F1;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600">{{ item.badge }}</span></sc-if>
+            <span style="position:absolute;top:18px;right:24px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:22px">{{ item.no }}</span>
+            <span style="position:absolute;left:22px;bottom:20px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.05em;color:rgba(48,43,40,.75)">{{ item.label }}</span>
+          </button>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px">
+            <h3 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(28px,2.6vw,38px);line-height:1">{{ item.name }}</h3>
+            <span style="font-size:16px;font-weight:500">{{ item.priceStr }}</span>
+          </div>
+          <p style="margin:-8px 0 0;max-width:44ch;font-size:15px;line-height:1.6;text-wrap:pretty">{{ item.desc }}</p>
+          <p style="margin:0;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#34472C;font-weight:500">{{ item.flavor }}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button onClick="{{ item.onCustomize }}" style="height:48px;padding:0 22px;border-radius:999px;border:1px solid #302B28;background:transparent;cursor:pointer;font-size:14px;font-weight:500;transition:background .25s,color .25s" style-hover="background:#302B28;color:#FFF9F1">Customize</button>
+            <button onClick="{{ item.onAdd }}" style="height:48px;padding:0 22px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:14px;font-weight:500;transition:background .25s,transform .25s" style-hover="background:#263521;transform:translateY(-1px)">Add to Basket</button>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="build" aria-labelledby="build-h" style="background:#DDE5C9;padding:clamp(88px,10vw,150px) 0">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 64px;margin-bottom:clamp(40px,5vw,72px)">
+        <h2 id="build-h" style="margin:0;flex:1 1 520px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(52px,7.4vw,128px);line-height:.9;letter-spacing:-.025em">Your Matcha. <em style="font-weight:400;color:#34472C">Your Rules.</em></h2>
+        <p style="margin:0;flex:0 1 380px;font-size:17px;line-height:1.6;text-wrap:pretty">A little extra foam? Oat milk? More matcha? Make it exactly how you love it.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(32px,5vw,80px);align-items:start">
+        <div style="position:sticky;top:96px;background:#FFF9F1;border-radius:32px;padding:clamp(28px,3.5vw,48px);display:flex;flex-direction:column;align-items:center;gap:24px">
+          <div aria-hidden="true" style="position:relative;width:min(180px,46vw);aspect-ratio:3/4.1;margin-top:28px">
+            <div style="position:absolute;inset:0;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:rgba(221,229,201,.7)"></div>
+            <div style="position:absolute;top:3px;bottom:3px;left:4px;right:4px;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:#FBF8F1;overflow:hidden">
+              <div style="position:absolute;left:0;right:0;bottom:0;height:{{ pv.pureeH }};background:#E3A7AE;transition:height .5s"></div>
+              <div style="position:absolute;left:0;right:0;bottom:{{ pv.pureeH }};height:46%;background:{{ pv.milk }};transition:all .5s"></div>
+              <div style="position:absolute;left:0;right:0;bottom:44%;height:32%;background:linear-gradient(to top,rgba(113,140,69,0),{{ pv.matcha }} 45%);transition:all .5s"></div>
+              <div style="position:absolute;left:0;right:0;top:0;height:{{ pv.foamH }};background:{{ pv.foam }};transition:all .5s"></div>
+            </div>
+            <div style="position:absolute;left:4%;right:4%;top:-10%;height:14%;opacity:{{ pv.crown }};transition:opacity .5s">
+              <div style="position:absolute;left:0;bottom:0;width:44%;aspect-ratio:1;border-radius:50%;background:{{ pv.foam }}"></div>
+              <div style="position:absolute;left:25%;bottom:10%;width:50%;aspect-ratio:1;border-radius:50%;background:{{ pv.foam }}"></div>
+              <div style="position:absolute;right:0;bottom:0;width:44%;aspect-ratio:1;border-radius:50%;background:{{ pv.foam }}"></div>
+            </div>
+          </div>
+          <p style="margin:0;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.05em;color:rgba(48,43,40,.7)">live preview · illustrative</p>
+          <div style="width:100%;border-top:1px solid rgba(48,43,40,.14);padding-top:22px;display:flex;flex-direction:column;gap:8px">
+            <p style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;line-height:1.05">{{ cfgName }}</p>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:rgba(48,43,40,.8)">{{ cfgOpts }}</p>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:12px">
+              <span aria-live="polite" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:52px;line-height:.9;font-weight:500">{{ cfgTotal }}</span>
+              <button onClick="{{ addCfg }}" style="height:52px;padding:0 24px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:15px;font-weight:500;transition:background .25s" style-hover="background:#263521">Add to Basket</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:36px">
+          <fieldset style="border:0;padding:0;margin:0">
+            <legend style="padding:0;margin-bottom:14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600">Start with</legend>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ drinkChips }}" as="c" hint-placeholder-count="7">
+                <button onClick="{{ c.onClick }}" aria-pressed="{{ c.pressed }}" style="height:44px;padding:0 18px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};cursor:pointer;font-size:14px;transition:all .25s">{{ c.name }}</button>
+              </sc-for>
+            </div>
+          </fieldset>
+          <sc-for list="{{ optGroups }}" as="g" hint-placeholder-count="3">
+            <fieldset style="border:0;padding:0;margin:0">
+              <legend style="padding:0;margin-bottom:6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600">{{ g.label }}</legend>
+              <p style="margin:0 0 14px;font-size:13.5px;line-height:1.5;color:rgba(48,43,40,.8)">{{ g.hint }}</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">
+                <sc-for list="{{ g.opts }}" as="o" hint-placeholder-count="4">
+                  <button onClick="{{ o.onClick }}" aria-pressed="{{ o.pressed }}" style="min-height:64px;padding:12px 16px;border-radius:18px;border:1px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;transition:all .25s">
+                    <span style="font-size:14.5px;font-weight:500">{{ o.name }}</span>
+                    <span style="font-size:12px;opacity:.85">{{ o.sub }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </fieldset>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="story" aria-labelledby="story-h" style="padding:clamp(100px,12vw,190px) 0;overflow:hidden">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(48px,7vw,120px);align-items:center">
+      <div style="position:relative;min-height:clamp(420px,52vw,720px)">
+        <div data-reveal="" style="position:absolute;left:0;top:0;width:72%;height:82%;border-radius:400px 400px 28px 28px;overflow:hidden;clip-path:inset(18% 0 0 0 round 28px);transition:clip-path 1.4s cubic-bezier(.2,.7,.2,1)">
+          <div data-parallax="0.06" style="position:absolute;inset:-8% 0;background-color:#DDE5C9;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 2px,transparent 2px 14px)"></div>
+          <span style="position:absolute;left:24px;bottom:22px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:rgba(48,43,40,.75)">café interior · morning light</span>
+        </div>
+        <div data-reveal="" style="position:absolute;right:0;bottom:0;width:46%;height:46%;border-radius:28px;overflow:hidden;clip-path:inset(18% 0 0 0 round 28px);transition:clip-path 1.4s cubic-bezier(.2,.7,.2,1) .2s;border:8px solid #FFF9F1">
+          <div data-parallax="-0.05" style="position:absolute;inset:-10% 0;background-color:#E8B7BC;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 2px,transparent 2px 14px)"></div>
+          <span style="position:absolute;left:18px;bottom:16px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:rgba(48,43,40,.75)">whisk · close-up</span>
+        </div>
+        <p aria-hidden="true" style="position:absolute;right:4%;top:6%;margin:0;font-family:'Caveat',cursive;font-size:clamp(26px,2.4vw,34px);color:#34472C;transform:rotate(6deg)">since the first whisk</p>
+      </div>
+      <div style="max-width:560px">
+        <p style="margin:0 0 22px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500">Our Story</p>
+        <h2 id="story-h" style="margin:0 0 clamp(28px,3vw,44px);font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(52px,6.6vw,112px);line-height:.9;letter-spacing:-.025em">A Little <em style="font-weight:400;color:#718C45">Green</em> Magic.</h2>
+        <div style="display:flex;flex-direction:column;gap:18px;font-size:17px;line-height:1.7;text-wrap:pretty">
+          <p style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(24px,2.1vw,30px);line-height:1.3">At Art of Matcha, we believe your daily drink should feel like a little celebration.</p>
+          <p style="margin:0">Born from a love of slow mornings, beautiful flavors, and the perfect shade of green, our café brings a playful twist to the timeless ritual of matcha.</p>
+          <p style="margin:0">We whisk, pour, and create every drink with intention, combining carefully selected matcha with creamy milk, dreamy cold foams, and unexpected flavors.</p>
+          <p style="margin:0">Because life is too short for boring drinks.</p>
+        </div>
+        <p style="margin:36px 0 0;font-family:'Caveat',cursive;font-size:clamp(30px,2.8vw,40px);line-height:1.1;color:#34472C">Made with love. Whisked to perfection.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="club" aria-labelledby="club-h" style="background:#34472C;color:#FFF9F1;padding:clamp(96px,11vw,170px) 0">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(48px,6vw,110px)">
+      <div>
+        <p style="margin:0 0 22px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:#E8B7BC">The Matcha Club</p>
+        <h2 id="club-h" style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(50px,6.4vw,108px);line-height:.92;letter-spacing:-.025em;text-wrap:balance">Good Things Come to Those Who <em style="font-weight:400;color:#E8B7BC">Whisk.</em></h2>
+        <form onSubmit="{{ clubSubmit }}" novalidate="" style="margin-top:clamp(40px,5vw,64px);display:flex;flex-direction:column;gap:18px;max-width:460px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase">First name
+            <input value="{{ club.name }}" onChange="{{ clubSetName }}" autocomplete="given-name" style="height:48px;border:0;border-bottom:1px solid rgba(255,249,241,.5);background:transparent;color:#FFF9F1;font-size:17px;letter-spacing:0;text-transform:none;outline-offset:4px">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase">Email
+            <input type="email" value="{{ club.email }}" onChange="{{ clubSetEmail }}" autocomplete="email" style="height:48px;border:0;border-bottom:1px solid rgba(255,249,241,.5);background:transparent;color:#FFF9F1;font-size:17px;letter-spacing:0;text-transform:none;outline-offset:4px">
+          </label>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:8px">
+            <button type="submit" style="height:52px;padding:0 28px;border-radius:999px;border:0;background:#E8B7BC;color:#302B28;cursor:pointer;font-size:15px;font-weight:600;transition:background .25s" style-hover="background:#F5DDDE">{{ clubBtn }}</button>
+            <span style="font-size:12.5px;color:rgba(255,249,241,.8)">Demo mode · no account is created, nothing is sent.</span>
+          </div>
+          <sc-if value="{{ club.msg }}"><p role="status" style="margin:0;font-size:15px;line-height:1.5;color:{{ clubMsgColor }}">{{ club.msg }}</p></sc-if>
+        </form>
+      </div>
+      <ol style="list-style:none;margin:0;padding:0;align-self:end">
+        <sc-for list="{{ rewards }}" as="r" hint-placeholder-count="4">
+          <li style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:baseline;padding:clamp(22px,2.6vw,34px) 0;border-top:1px solid rgba(255,249,241,.2)">
+            <span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(36px,4vw,60px);line-height:1;font-weight:500">{{ r.big }}</span>
+            <span style="font-size:16px;line-height:1.5;color:rgba(255,249,241,.88)">{{ r.text }}</span>
+          </li>
+        </sc-for>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="rev-h" style="background:#E8B7BC;padding:clamp(88px,10vw,150px) 0">
+    <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(28px,3vw,44px)">
+      <h2 id="rev-h" style="margin:0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;font-weight:600">Love at First Sip.</h2>
+      <figure style="margin:0;min-height:clamp(220px,22vw,300px);display:flex;flex-direction:column;justify-content:center;gap:26px">
+        <blockquote key="{{ revKey }}" style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5.2vw,80px);line-height:1.04;letter-spacing:-.015em;text-wrap:balance;animation:aomUp .6s ease both">“{{ review }}”</blockquote>
+        <figcaption style="font-size:13px;letter-spacing:.06em">Sample guest · placeholder testimonial</figcaption>
+      </figure>
+      <div style="display:flex;align-items:center;gap:18px">
+        <button onClick="{{ revPrev }}" aria-label="Previous testimonial" style="width:48px;height:48px;border-radius:50%;border:1px solid #302B28;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s" style-hover="background:#302B28;color:#E8B7BC"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+        <span style="font-size:13px;letter-spacing:.14em;min-width:64px">{{ revCount }}</span>
+        <button onClick="{{ revNext }}" aria-label="Next testimonial" style="width:48px;height:48px;border-radius:50%;border:1px solid #302B28;background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s" style-hover="background:#302B28;color:#E8B7BC"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+      </div>
+      <p style="margin:0;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.04em">Fictional sample content for this portfolio demo. Not verified customer reviews.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="nl-h" style="padding:clamp(96px,11vw,170px) 0">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:40px clamp(48px,6vw,110px);align-items:end">
+      <h2 id="nl-h" style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(50px,6.4vw,108px);line-height:.92;letter-spacing:-.025em">A Little Matcha in Your <em style="font-weight:400;color:#34472C">Inbox.</em></h2>
+      <form onSubmit="{{ nlSubmit }}" novalidate="" style="display:flex;flex-direction:column;gap:18px">
+        <p style="margin:0;font-size:17px;line-height:1.6;max-width:42ch;text-wrap:pretty">Sweet surprises, new flavors, and little moments of matcha magic, delivered straight to your inbox.</p>
+        <label for="nl-email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email address</label>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-bottom:1px solid #302B28;padding-bottom:10px">
+          <input id="nl-email" type="email" value="{{ nl.email }}" onChange="{{ nlSet }}" placeholder="Your email address" autocomplete="email" aria-invalid="{{ nlInvalid }}" aria-describedby="nl-msg" style="flex:1 1 220px;min-width:0;height:52px;border:0;background:transparent;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;outline-offset:4px">
+          <button type="submit" style="height:52px;padding:0 28px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:15px;font-weight:500;transition:background .25s" style-hover="background:#263521">{{ nlBtn }}</button>
+        </div>
+        <p id="nl-msg" role="status" style="margin:0;min-height:22px;font-size:14px;line-height:1.5;color:{{ nlMsgColor }}">{{ nlMsg }}</p>
+        <p style="margin:0;font-size:13px;color:rgba(48,43,40,.8)">No spam. Just sweet things. <span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;margin-left:8px">demo mode</span></p>
+      </form>
+    </div>
+  </section>
+</main>
+</sc-if>
+
+<sc-if value="{{ isMenu }}" hint-placeholder-val="{{ false }}">
+<main style="padding:clamp(120px,14vw,180px) 0 clamp(80px,10vw,140px)">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 48px">
+      <h1 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(64px,10vw,180px);line-height:.85;letter-spacing:-.03em">Our <em style="font-weight:400;color:#34472C">Menu.</em></h1>
+      <p style="margin:0 0 12px;font-family:'Caveat',cursive;font-size:clamp(26px,2.4vw,34px);color:#34472C">whisked fresh, all day long</p>
+    </div>
+    <div role="toolbar" aria-label="Filter by category" style="position:sticky;top:72px;z-index:5;background:#FFF9F1;margin-top:clamp(36px,4vw,56px);padding:16px 0;border-bottom:1px solid rgba(48,43,40,.12);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+        <button onClick="{{ f.onClick }}" aria-pressed="{{ f.pressed }}" style="flex:0 0 auto;height:44px;padding:0 18px;border-radius:999px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px;transition:all .25s">{{ f.label }} <span style="font-size:11px;opacity:.75">{{ f.count }}</span></button>
+      </sc-for>
+    </div>
+    <sc-for list="{{ menuGroups }}" as="g" hint-placeholder-count="3">
+      <section aria-label="{{ g.name }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:32px clamp(32px,4vw,64px);padding:clamp(48px,6vw,88px) 0;border-bottom:1px solid rgba(48,43,40,.12)">
+        <div style="grid-column:span 1">
+          <div style="position:sticky;top:160px">
+            <span style="font-size:11px;letter-spacing:.2em;font-weight:600">{{ g.no }}</span>
+            <h2 style="margin:10px 0 14px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(38px,3.6vw,58px);line-height:.95;letter-spacing:-.015em">{{ g.name }}</h2>
+            <p style="margin:0;font-size:15px;line-height:1.6;max-width:30ch;color:rgba(48,43,40,.85)">{{ g.blurb }}</p>
+          </div>
+        </div>
+        <sc-for list="{{ g.items }}" as="item" hint-placeholder-count="3">
+          <article style="display:flex;flex-direction:column;gap:14px;animation:aomUp .5s ease both">
+            <button onClick="{{ item.onOpen }}" aria-label="{{ item.viewLabel }}" style="position:relative;width:100%;aspect-ratio:1;padding:0;border:0;cursor:pointer;border-radius:24px;overflow:hidden;background-color:{{ item.tint }};background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 2px,transparent 2px 14px);transition:border-radius .7s cubic-bezier(.2,.7,.2,1)" style-hover="border-radius:200px 200px 24px 24px">
+              <span aria-hidden="true" style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ item.imgBg }}"></span>
+              <sc-if value="{{ item.hasBadge }}"><span style="position:absolute;top:16px;left:16px;padding:6px 12px;border-radius:999px;background:#FFF9F1;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600">{{ item.badge }}</span></sc-if>
+              <span style="position:absolute;left:16px;bottom:14px;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:rgba(48,43,40,.75)">{{ item.label }}</span>
+            </button>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+              <h3 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:27px;line-height:1.05">{{ item.name }}</h3>
+              <span style="font-size:15px;font-weight:500">{{ item.priceStr }}</span>
+            </div>
+            <p style="margin:-4px 0 0;font-size:14.5px;line-height:1.55;text-wrap:pretty">{{ item.desc }}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto">
+              <sc-if value="{{ item.isDrink }}"><button onClick="{{ item.onOpen }}" style="height:44px;padding:0 18px;border-radius:999px;border:1px solid #302B28;background:transparent;cursor:pointer;font-size:13.5px;font-weight:500;transition:background .25s,color .25s" style-hover="background:#302B28;color:#FFF9F1">Customize</button></sc-if>
+              <button onClick="{{ item.onAdd }}" style="height:44px;padding:0 18px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:13.5px;font-weight:500;transition:background .25s" style-hover="background:#263521">Add to Basket</button>
+            </div>
+          </article>
+        </sc-for>
+      </section>
+    </sc-for>
+  </div>
+</main>
+</sc-if>
+
+<sc-if value="{{ isProduct }}" hint-placeholder-val="{{ false }}">
+<main style="padding:clamp(104px,10vw,130px) 0 clamp(80px,10vw,140px)">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <nav aria-label="Breadcrumb" style="display:flex;gap:10px;align-items:center;font-size:13px;margin-bottom:28px">
+      <button onClick="{{ goMenu }}" style="background:none;border:0;padding:8px 0;cursor:pointer;border-bottom:1px solid #302B28">Menu</button>
+      <span aria-hidden="true">/</span><span>{{ prod.catName }}</span>
+    </nav>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(36px,5vw,88px);align-items:start">
+      <div style="position:sticky;top:96px">
+        <div style="position:relative;width:100%;aspect-ratio:4/5;border-radius:320px 320px 32px 32px;overflow:hidden;background-color:{{ prod.tint }};background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 2px,transparent 2px 14px)">
+          <span role="img" aria-label="{{ prod.name }}" style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:{{ prod.imgBg }}"></span>
+          <span style="position:absolute;left:28px;bottom:24px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:rgba(48,43,40,.75)">{{ prod.label }}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:22px;padding-top:12px">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500">{{ prod.catName }}</span>
+          <sc-if value="{{ prod.hasBadge }}"><span style="padding:6px 12px;border-radius:999px;background:#E8B7BC;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600">{{ prod.badge }}</span></sc-if>
+        </div>
+        <h1 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(52px,6.4vw,104px);line-height:.9;letter-spacing:-.025em;text-wrap:balance">{{ prod.name }}</h1>
+        <p style="margin:0;font-size:18px;line-height:1.6;max-width:44ch;text-wrap:pretty">{{ prod.desc }}</p>
+        <sc-if value="{{ prod.hasFlavor }}"><p style="margin:0;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#34472C;font-weight:500">{{ prod.flavor }}</p></sc-if>
+        <sc-if value="{{ prod.isDrink }}">
+          <div style="display:flex;flex-direction:column;gap:32px;margin-top:14px;padding-top:32px;border-top:1px solid rgba(48,43,40,.14)">
+            <sc-for list="{{ optGroups }}" as="g" hint-placeholder-count="3">
+              <fieldset style="border:0;padding:0;margin:0">
+                <legend style="padding:0;margin-bottom:6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600">{{ g.label }}</legend>
+                <p style="margin:0 0 14px;font-size:13.5px;line-height:1.5;color:rgba(48,43,40,.8)">{{ g.hint }}</p>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">
+                  <sc-for list="{{ g.opts }}" as="o" hint-placeholder-count="4">
+                    <button onClick="{{ o.onClick }}" aria-pressed="{{ o.pressed }}" style="min-height:64px;padding:12px 16px;border-radius:18px;border:1px solid {{ o.border }};background:{{ o.bgP }};color:{{ o.fg }};cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;transition:all .25s">
+                      <span style="font-size:14.5px;font-weight:500">{{ o.name }}</span>
+                      <span style="font-size:12px;opacity:.85">{{ o.sub }}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </fieldset>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="position:sticky;bottom:0;background:#FFF9F1;margin-top:12px;padding:20px 0;border-top:1px solid rgba(48,43,40,.14);display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+          <div role="group" aria-label="Quantity" style="display:flex;align-items:center;height:52px;border:1px solid rgba(48,43,40,.25);border-radius:999px">
+            <button onClick="{{ qtyDec }}" aria-label="Decrease quantity" style="width:48px;height:50px;border:0;background:none;cursor:pointer;font-size:20px">−</button>
+            <span aria-live="polite" style="min-width:24px;text-align:center;font-weight:500">{{ qty }}</span>
+            <button onClick="{{ qtyInc }}" aria-label="Increase quantity" style="width:48px;height:50px;border:0;background:none;cursor:pointer;font-size:20px">+</button>
+          </div>
+          <button onClick="{{ addProd }}" style="flex:1 1 220px;height:56px;padding:0 28px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:15.5px;font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:background .25s" style-hover="background:#263521"><span>Add to Basket</span><span aria-live="polite">{{ prodTotal }}</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+<main style="padding:clamp(112px,11vw,150px) 0 clamp(80px,10vw,140px)">
+  <div style="max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <p style="margin:0 0 14px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500">Demo checkout</p>
+    <h1 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(56px,7vw,120px);line-height:.9;letter-spacing:-.025em">Almost <em style="font-weight:400;color:#34472C">Yours.</em></h1>
+    <p style="margin:28px 0 0;padding:16px 20px;border-radius:16px;background:#DDE5C9;font-size:14.5px;line-height:1.55;max-width:720px">This checkout is a simulation. No payment is taken and no card details are collected.</p>
+    <sc-if value="{{ cartEmpty }}">
+      <div style="padding:80px 0;display:flex;flex-direction:column;align-items:flex-start;gap:20px">
+        <p style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:36px">Your basket is feeling a little light.</p>
+        <button onClick="{{ goMenu }}" style="height:52px;padding:0 26px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:15px;font-weight:500">Browse the menu</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ cartFull }}">
+    <form onSubmit="{{ placeOrder }}" novalidate="" style="margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(40px,5vw,80px);align-items:start">
+      <div style="display:flex;flex-direction:column;gap:48px">
+        <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:20px">
+          <legend style="padding:0;margin-bottom:20px;font-family:'Cormorant Garamond',Georgia,serif;font-size:32px"><span style="font-family:'DM Sans';font-size:12px;letter-spacing:.16em;margin-right:12px;vertical-align:middle">01</span>Your details</legend>
+          <sc-for list="{{ coFields }}" as="f" hint-placeholder-count="3">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500">{{ f.label }}
+              <input type="{{ f.type }}" value="{{ f.value }}" onChange="{{ f.onChange }}" autocomplete="{{ f.auto }}" aria-invalid="{{ f.invalid }}" placeholder="{{ f.ph }}" style="height:50px;border:0;border-bottom:1px solid {{ f.line }};background:transparent;font-size:17px;letter-spacing:0;text-transform:none;font-weight:400;outline-offset:4px">
+              <span role="alert" style="min-height:18px;font-size:13px;letter-spacing:0;text-transform:none;font-weight:400;color:#A3434F">{{ f.err }}</span>
+            </label>
+          </sc-for>
+        </fieldset>
+        <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:20px">
+          <legend style="padding:0;margin-bottom:20px;font-family:'Cormorant Garamond',Georgia,serif;font-size:32px"><span style="font-family:'DM Sans';font-size:12px;letter-spacing:.16em;margin-right:12px;vertical-align:middle">02</span>Pickup</legend>
+          <p style="margin:0;font-size:15px;line-height:1.5">Art of Matcha · Demo Café <span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;margin-left:8px">fictional location</span></p>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500">Pickup time
+            <select value="{{ co.time }}" onChange="{{ coSetTime }}" aria-invalid="{{ timeInvalid }}" style="height:50px;border:0;border-bottom:1px solid {{ timeLine }};background:transparent;font-size:17px;letter-spacing:0;text-transform:none;font-weight:400">
+              <option value="">Choose a time</option>
+              <option value="As soon as possible">As soon as possible (~10 min)</option>
+              <option value="In 20 minutes">In 20 minutes</option>
+              <option value="In 40 minutes">In 40 minutes</option>
+              <option value="In 1 hour">In 1 hour</option>
+            </select>
+            <span role="alert" style="min-height:18px;font-size:13px;letter-spacing:0;text-transform:none;font-weight:400;color:#A3434F">{{ coErr.time }}</span>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500">Notes for the barista (optional)
+            <textarea value="{{ co.notes }}" onChange="{{ coSetNotes }}" rows="2" style="border:0;border-bottom:1px solid rgba(48,43,40,.35);background:transparent;font-size:17px;letter-spacing:0;text-transform:none;font-weight:400;padding:10px 0;resize:vertical"></textarea>
+          </label>
+        </fieldset>
+        <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:16px">
+          <legend style="padding:0;margin-bottom:20px;font-family:'Cormorant Garamond',Georgia,serif;font-size:32px"><span style="font-family:'DM Sans';font-size:12px;letter-spacing:.16em;margin-right:12px;vertical-align:middle">03</span>Payment</legend>
+          <div style="padding:22px 24px;border:1px dashed rgba(48,43,40,.35);border-radius:20px;display:flex;flex-direction:column;gap:8px">
+            <p style="margin:0;font-weight:500;font-size:15px">Secure payment would open here</p>
+            <p style="margin:0;font-size:14px;line-height:1.6;color:rgba(48,43,40,.85)">In production this step hands off to a hosted payment page (e.g. Stripe Checkout) created on the server. Card details never touch this site. Disabled in the demo.</p>
+          </div>
+        </fieldset>
+      </div>
+      <aside aria-label="Order summary" style="position:sticky;top:96px;background:#F5DDDE;border-radius:32px;padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:18px">
+        <h2 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:34px">Order summary</h2>
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ cartItems }}" as="c" hint-placeholder-count="2">
+            <li style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center">
+              <span style="width:52px;height:52px;border-radius:14px;background-color:{{ c.tint }};background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px);display:grid;place-items:center;font-size:12px;font-weight:600">×{{ c.qty }}</span>
+              <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:500">{{ c.name }}</span><span style="font-size:12.5px;line-height:1.4;color:rgba(48,43,40,.8)">{{ c.opts }}</span></span>
+              <span style="font-size:15px">{{ c.lineStr }}</span>
+            </li>
+          </sc-for>
+        </ul>
+        <div style="border-top:1px solid rgba(48,43,40,.18);padding-top:16px;display:flex;flex-direction:column;gap:8px;font-size:15px">
+          <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>{{ subtotalStr }}</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Estimated tax (8%, demo)</span><span>{{ taxStr }}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span style="font-weight:500">Total</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:40px;font-weight:500">{{ totalStr }}</span></div>
+        </div>
+        <button type="submit" disabled="{{ coLoading }}" style="height:58px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:15.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .25s" style-hover="background:#263521">
+          <sc-if value="{{ coLoading }}"><span aria-hidden="true" style="width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,249,241,.35);border-top-color:#FFF9F1;animation:aomSpin .8s linear infinite"></span></sc-if>
+          {{ coBtn }}
+        </button>
+        <sc-if value="{{ coFormErr }}"><p role="alert" style="margin:0;font-size:13.5px;color:#A3434F">{{ coFormErr }}</p></sc-if>
+      </aside>
+    </form>
+    </sc-if>
+  </div>
+</main>
+</sc-if>
+
+<sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+<main style="min-height:100vh;padding:clamp(120px,13vw,170px) clamp(20px,4vw,64px) 100px;background:#F5DDDE">
+  <div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
+    <p style="margin:0;font-family:'Caveat',cursive;font-size:36px;color:#34472C">thank you, {{ order.name }}</p>
+    <h1 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(56px,8vw,132px);line-height:.88;letter-spacing:-.025em">Your Demo Order Is <em style="font-weight:400;color:#34472C">Whisked.</em></h1>
+    <p style="margin:0;font-size:17px;line-height:1.6;max-width:52ch">Reference <strong style="font-weight:600">{{ order.no }}</strong> · pickup {{ order.time }}. This was a simulated order. No payment was taken and nothing will be prepared.</p>
+    <ul style="list-style:none;margin:16px 0 0;padding:24px 0 0;border-top:1px solid rgba(48,43,40,.2);display:flex;flex-direction:column;gap:12px">
+      <sc-for list="{{ order.items }}" as="c" hint-placeholder-count="2">
+        <li style="display:flex;justify-content:space-between;gap:20px;font-size:15.5px"><span>{{ c.qty }} × {{ c.name }} <span style="color:rgba(48,43,40,.8);font-size:13.5px">{{ c.opts }}</span></span><span>{{ c.lineStr }}</span></li>
+      </sc-for>
+    </ul>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(48,43,40,.2);padding-top:16px"><span>Total (demo)</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:40px">{{ order.totalStr }}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">
+      <button onClick="{{ goMenu }}" style="height:52px;padding:0 26px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:15px;font-weight:500">Back to the menu</button>
+      <button onClick="{{ goHome }}" style="height:52px;padding:0 26px;border-radius:999px;border:1px solid #302B28;background:transparent;cursor:pointer;font-size:15px;font-weight:500">Home</button>
+    </div>
+  </div>
+</main>
+</sc-if>
+
+<footer style="background:#302B28;color:#FFF9F1;padding:clamp(80px,9vw,130px) 0 36px">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <p style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(56px,11.5vw,210px);line-height:.85;letter-spacing:-.03em">Art of <em style="font-weight:400;color:#E8B7BC">Matcha</em></p>
+    <p style="margin:24px 0 0;font-family:'Caveat',cursive;font-size:clamp(26px,2.4vw,34px);color:#DDE5C9">A Little Ritual. A Lot of Matcha.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:40px;margin-top:clamp(56px,7vw,96px);padding-top:40px;border-top:1px solid rgba(255,249,241,.18)">
+      <nav aria-label="Footer">
+        <p style="margin:0 0 16px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#E8B7BC">Explore</p>
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px">
+          <sc-for list="{{ footLinks }}" as="l" hint-placeholder-count="6">
+            <li><button onClick="{{ l.onClick }}" style="background:none;border:0;padding:6px 0;cursor:pointer;color:#FFF9F1;font-size:15px;transition:color .25s" style-hover="color:#E8B7BC">{{ l.label }}</button></li>
+          </sc-for>
+          <li><a href="mailto:hello@artofmatcha.example" style="display:inline-block;padding:6px 0;color:#FFF9F1;font-size:15px">Contact</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p style="margin:0 0 16px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#E8B7BC">Opening hours</p>
+        <p style="margin:0 0 6px;font-size:15px;line-height:1.6">Monday–Friday<br>7 AM–7 PM</p>
+        <p style="margin:12px 0 0;font-size:15px;line-height:1.6">Saturday–Sunday<br>8 AM–8 PM</p>
+      </div>
+      <div>
+        <p style="margin:0 0 16px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#E8B7BC">Say hello</p>
+        <p style="margin:0 0 8px;font-size:15px"><a href="mailto:hello@artofmatcha.example" style="color:#FFF9F1;border-bottom:1px solid rgba(255,249,241,.4)">hello@artofmatcha.example</a></p>
+        <p style="margin:0;font-size:15px">Instagram: @artofmatcha.demo</p>
+      </div>
+      <div>
+        <p style="margin:0 0 16px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#E8B7BC">Whisked with love</p>
+        <p style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;line-height:1.2">Sipped with joy.</p>
+      </div>
+    </div>
+    <p style="margin:clamp(56px,6vw,80px) 0 0;font-size:12.5px;line-height:1.6;color:rgba(255,249,241,.75)">Art of Matcha is a fictional brand created as a design and development portfolio concept. © 2026</p>
+  </div>
+</footer>
+
+<sc-if value="{{ basketOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeBasket }}" aria-hidden="true" style="position:fixed;inset:0;z-index:140;background:rgba(48,43,40,.32);animation:aomUp .3s ease both"></div>
+</sc-if>
+<aside role="dialog" aria-modal="true" aria-label="Your basket" aria-hidden="{{ basketHidden }}" style="position:fixed;top:0;right:0;bottom:0;z-index:150;width:min(460px,100vw);background:#FFF9F1;display:flex;flex-direction:column;transform:{{ basketX }};visibility:{{ basketVis }};transition:transform .6s cubic-bezier(.2,.8,.2,1),visibility .6s">
+  <div style="position:relative;height:96px;flex:0 0 auto;background-color:#FFF9F1;background-image:linear-gradient(90deg,rgba(232,183,188,.55) 50%,transparent 50%),linear-gradient(rgba(232,183,188,.55) 50%,transparent 50%);background-size:22px 22px">
+    <div aria-hidden="true" style="position:absolute;left:50%;top:18px;width:120px;height:70px;transform:translateX(-50%);border:5px solid #34472C;border-bottom:0;border-radius:60px 60px 0 0"></div>
+    <button ref="{{ closeRef }}" onClick="{{ closeBasket }}" aria-label="Close basket" style="position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#FFF9F1;cursor:pointer;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  </div>
+  <div style="padding:26px 28px 18px;border-bottom:1px solid rgba(48,43,40,.12);display:flex;align-items:baseline;justify-content:space-between">
+    <h2 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:38px;line-height:1">Your Basket</h2>
+    <span style="font-size:13px">{{ itemsLabel }}</span>
+  </div>
+  <div style="flex:1 1 auto;overflow-y:auto;padding:8px 28px">
+    <sc-if value="{{ cartEmpty }}">
+      <div style="padding:60px 0;display:flex;flex-direction:column;align-items:flex-start;gap:18px">
+        <p style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;line-height:1.15">Your basket is feeling a little light.</p>
+        <p style="margin:0;font-family:'Caveat',cursive;font-size:26px;color:#34472C">may we suggest a cloud?</p>
+        <button onClick="{{ goMenu }}" style="height:48px;padding:0 22px;border-radius:999px;border:1px solid #302B28;background:transparent;cursor:pointer;font-size:14px;font-weight:500">Browse the menu</button>
+      </div>
+    </sc-if>
+    <ul style="list-style:none;margin:0;padding:0">
+      <sc-for list="{{ cartItems }}" as="c" hint-placeholder-count="0">
+        <li style="display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:20px 0;border-bottom:1px solid rgba(48,43,40,.1);animation:aomUp .4s ease both">
+          <span aria-hidden="true" style="width:72px;height:88px;border-radius:36px 36px 14px 14px;background-color:{{ c.tint }};background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px)"></span>
+          <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline">
+              <h3 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:22px;line-height:1.1">{{ c.name }}</h3>
+              <span style="font-size:15px;font-weight:500">{{ c.lineStr }}</span>
+            </div>
+            <p style="margin:0;font-size:12.5px;line-height:1.45;color:rgba(48,43,40,.8)">{{ c.opts }}</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px">
+              <div role="group" aria-label="{{ c.qtyLabel }}" style="display:flex;align-items:center;height:40px;border:1px solid rgba(48,43,40,.22);border-radius:999px">
+                <button onClick="{{ c.dec }}" aria-label="Decrease" style="width:40px;height:38px;border:0;background:none;cursor:pointer;font-size:17px">−</button>
+                <span style="min-width:18px;text-align:center;font-size:14px;font-weight:500">{{ c.qty }}</span>
+                <button onClick="{{ c.inc }}" aria-label="Increase" style="width:40px;height:38px;border:0;background:none;cursor:pointer;font-size:17px">+</button>
+              </div>
+              <span style="font-size:12px;color:rgba(48,43,40,.8)">{{ c.unitStr }} each</span>
+              <button onClick="{{ c.remove }}" aria-label="{{ c.removeLabel }}" style="background:none;border:0;border-bottom:1px solid rgba(48,43,40,.5);padding:4px 0;cursor:pointer;font-size:12.5px">Remove</button>
+            </div>
+          </div>
+        </li>
+      </sc-for>
+    </ul>
+  </div>
+  <sc-if value="{{ cartFull }}">
+    <div style="flex:0 0 auto;padding:22px 28px 28px;background:#F5DDDE;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px">Subtotal</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;font-weight:500">{{ subtotalStr }}</span></div>
+      <button onClick="{{ goCheckout }}" style="height:56px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:15.5px;font-weight:500;transition:background .25s" style-hover="background:#263521">Checkout</button>
+      <p style="margin:0;font-size:12px;text-align:center">Taxes calculated at checkout · demo, no payment taken</p>
+    </div>
+  </sc-if>
+</aside>
+
+<sc-if value="{{ searchOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeSearch }}" aria-hidden="true" style="position:fixed;inset:0;z-index:160;background:rgba(48,43,40,.32)"></div>
+  <div role="dialog" aria-modal="true" aria-label="Search" style="position:fixed;top:0;left:0;right:0;z-index:170;background:#FFF9F1;padding:28px clamp(20px,4vw,64px) 36px;animation:aomUp .35s ease both;max-height:90vh;overflow-y:auto">
+    <div style="max-width:960px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:16px;border-bottom:1px solid #302B28">
+        <label for="aom-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Search the menu</label>
+        <input id="aom-q" ref="{{ searchRef }}" value="{{ q }}" onChange="{{ setQ }}" placeholder="Search drinks and sweets" style="flex:1;min-width:0;height:72px;border:0;background:transparent;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(30px,4vw,48px);outline-offset:4px">
+        <button onClick="{{ closeSearch }}" aria-label="Close search" style="width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <p style="margin:18px 0 8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase">{{ searchHead }}</p>
+      <ul style="list-style:none;margin:0;padding:0">
+        <sc-for list="{{ results }}" as="r" hint-placeholder-count="4">
+          <li><button onClick="{{ r.onOpen }}" style="width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 8px;border:0;border-bottom:1px solid rgba(48,43,40,.08);background:transparent;cursor:pointer;text-align:left;border-radius:12px;transition:background .2s" style-hover="background:#F5DDDE">
+            <span style="width:48px;height:48px;border-radius:12px;background-color:{{ r.tint }};background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px)"></span>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;line-height:1.1">{{ r.name }}</span><span style="font-size:12.5px">{{ r.catName }}</span></span>
+            <span style="font-size:14px">{{ r.priceStr }}</span>
+          </button></li>
+        </sc-for>
+      </ul>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ accountOpen }}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-label="Account" style="position:fixed;top:80px;right:clamp(16px,4vw,56px);z-index:120;width:320px;background:#FFF9F1;border:1px solid rgba(48,43,40,.14);border-radius:24px;padding:24px;box-shadow:0 18px 40px -24px rgba(48,43,40,.35);display:flex;flex-direction:column;gap:12px;animation:aomUp .3s ease both">
+    <p style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;line-height:1.1">Accounts are coming soon.</p>
+    <p style="margin:0;font-size:14px;line-height:1.55">Sign-in isn't connected in this portfolio demo. Your basket is saved on this device.</p>
+    <button onClick="{{ goClub }}" style="align-self:flex-start;height:44px;padding:0 18px;border-radius:999px;border:0;background:#34472C;color:#FFF9F1;cursor:pointer;font-size:14px;font-weight:500">About the Matcha Club</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-modal="true" aria-label="Menu" style="position:fixed;inset:0;z-index:180;background:#E8B7BC;padding:20px 20px 32px;display:flex;flex-direction:column;animation:aomUp .35s ease both">
+    <div style="display:flex;justify-content:space-between;align-items:center;height:52px">
+      <span style="display:flex;align-items:baseline;gap:7px"><span style="font-size:10.5px;letter-spacing:.34em;font-weight:600">ART OF</span><span style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:30px;font-weight:500;color:#34472C">Matcha</span></span>
+      <button onClick="{{ closeMenu }}" aria-label="Close menu" style="width:44px;height:44px;border-radius:50%;border:0;background:#FFF9F1;cursor:pointer;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    <ul style="list-style:none;margin:auto 0;padding:0;display:flex;flex-direction:column;gap:6px">
+      <sc-for list="{{ navLinks }}" as="l" hint-placeholder-count="4">
+        <li><button onClick="{{ l.onClick }}" style="background:none;border:0;padding:6px 0;cursor:pointer;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(48px,13vw,72px);line-height:1;font-weight:500;letter-spacing:-.02em;text-align:left">{{ l.label }}</button></li>
+      </sc-for>
+    </ul>
+    <p style="margin:0;font-family:'Caveat',cursive;font-size:28px;color:#34472C">Whisked with love. Sipped with joy.</p>
+  </div>
+</sc-if>
+
+<sc-if value="{{ info }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeInfo }}" aria-hidden="true" style="position:fixed;inset:0;z-index:190;background:rgba(48,43,40,.4)"></div>
+  <div role="dialog" aria-modal="true" aria-label="{{ info }}" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:195;width:min(520px,calc(100vw - 32px));background:#FFF9F1;border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:40px">{{ info }}</h2>
+    <p style="margin:0;font-size:15px;line-height:1.6">This page is a placeholder in the Art of Matcha portfolio demo. In a production build, its content would live here.</p>
+    <button onClick="{{ closeInfo }}" style="align-self:flex-start;height:44px;padding:0 20px;border-radius:999px;border:1px solid #302B28;background:transparent;cursor:pointer;font-size:14px;font-weight:500">Close</button>
+  </div>
+</sc-if>
+
+<div role="status" aria-live="polite" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:130;pointer-events:none">
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 22px;border-radius:999px;background:#302B28;color:#FFF9F1;font-size:14px;white-space:nowrap;box-shadow:0 14px 30px -18px rgba(48,43,40,.6);animation:aomUp .35s ease both">
+      <span>{{ toast }}</span>
+      <button onClick="{{ openBasket }}" style="height:38px;padding:0 16px;border-radius:999px;border:0;background:#E8B7BC;color:#302B28;cursor:pointer;font-size:13px;font-weight:600">View basket</button>
+    </div>
+  </sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;heroScrollLength&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:600,&quot;min&quot;:300,&quot;max&quot;:900,&quot;step&quot;:50,&quot;unit&quot;:&quot;vh&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Hero&quot;},&quot;heroFramePattern&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Hero&quot;},&quot;heroFrameCount&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:0,&quot;min&quot;:0,&quot;max&quot;:600,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Hero&quot;},&quot;showGrain&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Surface&quot;}}">
+const MILKS = [
+  { id: 'whole', name: 'Whole Milk', price: 0, color: '#FCF7EE' },
+  { id: 'oat', name: 'Oat Milk', price: 0.75, color: '#EEDFC6' },
+  { id: 'almond', name: 'Almond Milk', price: 0.75, color: '#F2E6D5' },
+  { id: 'coconut', name: 'Coconut Milk', price: 0.75, color: '#FFFDF8' }
+];
+const SWEET = ['Unsweetened', 'Light', 'Regular', 'Extra Sweet'];
+const EXTRAS = [
+  { id: 'sfoam', name: 'Strawberry Cold Foam', price: 1.25 },
+  { id: 'vfoam', name: 'Vanilla Cold Foam', price: 1.25 },
+  { id: 'shot', name: 'Extra Matcha Shot', price: 1.5 },
+  { id: 'puree', name: 'Strawberry Purée', price: 0.75 }
+];
+const CATS = [
+  { id: 'cloud', name: 'The Cloud Collection', blurb: 'Our signature drinks, each crowned with a soft cloud of cold foam.' },
+  { id: 'classics', name: 'Matcha Classics', blurb: 'The everyday rituals. Simple, bright, and whisked to order.' },
+  { id: 'sweets', name: 'Sweet Little Things', blurb: 'Baked and made in small batches to keep your matcha company.' }
+];
+const PRODUCTS = [
+  { id: 'strawberry-cloud', cat: 'cloud', type: 'drink', name: 'Strawberry Cloud Matcha', price: 7.5, badge: 'Bestseller', desc: 'Ceremonial-style matcha, creamy milk, strawberry purée, and fluffy strawberry cold foam.', flavor: 'Sweet · Creamy · Fruity', tint: '#E8B7BC', foam: '#EFC3C7', baseMilk: 'whole', includes: ['sfoam', 'puree'] },
+  { id: 'blueberry-dream', cat: 'cloud', type: 'drink', name: 'Blueberry Dream Matcha', price: 7.75, badge: 'New', desc: 'Vibrant matcha layered with silky milk, blueberry compote, and delicate blueberry cold foam.', flavor: 'Fruity · Smooth · Dreamy', tint: '#D5D0E8', foam: '#D3CCE8', baseMilk: 'whole', includes: [] },
+  { id: 'vanilla-cloud', cat: 'cloud', type: 'drink', name: 'Vanilla Cloud Matcha', price: 7.25, desc: 'Rich matcha, creamy oat milk, Madagascar vanilla, and a pillow-soft vanilla cold foam.', flavor: 'Soft · Sweet · Comforting', tint: '#F1E6CF', foam: '#F5EAD2', baseMilk: 'oat', includes: ['vfoam'] },
+  { id: 'everyday', cat: 'classics', type: 'drink', name: 'The Everyday Matcha', price: 5.75, desc: 'Classic iced matcha with your choice of milk.', tint: '#DDE5C9', baseMilk: 'whole' },
+  { id: 'honey-glow', cat: 'classics', type: 'drink', name: 'Honey Glow Matcha', price: 6.25, desc: 'Matcha sweetened with golden honey.', tint: '#EEDFB8', baseMilk: 'whole' },
+  { id: 'coconut-kiss', cat: 'classics', type: 'drink', name: 'Coconut Kiss', price: 6.75, desc: 'Matcha with coconut milk and tropical sweetness.', tint: '#EDE8DC', baseMilk: 'coconut' },
+  { id: 'dirty-little', cat: 'classics', type: 'drink', name: 'Dirty Little Matcha', price: 7, desc: 'Matcha latte with a bold espresso shot.', tint: '#DCCAB8', baseMilk: 'whole' },
+  { id: 'melt-cookie', cat: 'sweets', type: 'pastry', name: 'Matcha Melt Cookie', price: 3.75, desc: 'Soft matcha cookie filled with white chocolate chunks.', tint: '#DDE5C9' },
+  { id: 'strawberry-mochi', cat: 'sweets', type: 'pastry', name: 'Strawberry Mochi', price: 4.5, desc: 'Soft mochi with strawberry cream filling.', tint: '#F5DDDE' },
+  { id: 'matcha-cheesecake', cat: 'sweets', type: 'pastry', name: 'Matcha Cheesecake', price: 6.5, desc: 'Velvety matcha cheesecake on a buttery crust.', tint: '#E3E9D2' },
+  { id: 'pink-croissant', cat: 'sweets', type: 'pastry', name: 'Pink Cloud Croissant', price: 5.25, desc: 'Flaky croissant filled with sweet strawberry cream.', tint: '#F2D3D5' }
+].map(p => ({ includes: [], img: '', badge: '', flavor: '', ...p }));
+const REVIEWS = [
+  'The Strawberry Cloud tastes like a little pink dream.',
+  'My new favorite matcha spot. Everything looks as good as it tastes.',
+  "Finally, a matcha latte that's both beautiful and delicious."
+];
+const REWARDS = [
+  { big: '1 leaf', text: 'Earned for every $1 you spend.' },
+  { big: '100 leaves', text: 'Collect them for a $5 reward.' },
+  { big: 'First sip', text: 'Early access to seasonal drinks.' },
+  { big: 'Birthday', text: 'A special little surprise, on us.' }
+];
+const CAPTIONS = ['', 'creamy milk', 'ice, lots of it', 'ceremonial-style matcha', 'strawberry cloud', ''];
+const byId = id => PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+const catName = id => (CATS.find(c => c.id === id) || {}).name || '';
+const fmt = n => '$' + n.toFixed(2);
+const clamp = x => Math.max(0, Math.min(1, x));
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const bump = (a, b, x) => (x <= a || x >= b) ? 0 : Math.min(1, (x - a) / 0.025, (b - x) / 0.025);
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const mkCfg = pid => ({ pid, milk: byId(pid).baseMilk || 'whole', sweet: 'Regular', extras: {} });
+const priceOf = c => {
+  const p = byId(c.pid); let t = p.price;
+  if (p.type !== 'drink') return t;
+  const m = MILKS.find(x => x.id === c.milk);
+  if (m && c.milk !== p.baseMilk) t += m.price;
+  EXTRAS.forEach(e => { if (c.extras[e.id]) t += e.price; });
+  return Math.round(t * 100) / 100;
+};
+const optsLabel = c => {
+  const p = byId(c.pid); if (p.type !== 'drink') return '';
+  const parts = [MILKS.find(m => m.id === c.milk).name];
+  if (c.sweet !== 'Regular') parts.push(c.sweet === 'Unsweetened' ? 'Unsweetened' : c.sweet + ' sweetness');
+  EXTRAS.forEach(e => { if (c.extras[e.id]) parts.push(p.includes.includes(e.id) ? 'Extra portion of ' + e.name : '+ ' + e.name); });
+  return parts.join(' · ');
+};
+
+class Component extends DCLogic {
+  heroRef = React.createRef(); basketRef = React.createRef(); sigRef = React.createRef();
+  canvasRef = React.createRef(); searchRef = React.createRef(); closeRef = React.createRef();
+  state = (() => {
+    let cart = [], nav = { view: 'home', pid: 'strawberry-cloud' };
+    try { cart = JSON.parse(localStorage.getItem('aom_cart_v1') || '[]'); } catch (e) {}
+    try { Object.assign(nav, JSON.parse(sessionStorage.getItem('aom_nav') || '{}')); } catch (e) {}
+    if (nav.view === 'confirm') nav.view = 'home';
+    return {
+      view: nav.view, pid: nav.pid, cfg: mkCfg(nav.pid), qty: 1, cart,
+      basketOpen: false, searchOpen: false, q: '', accountOpen: false, menuOpen: false, info: null,
+      filter: 'all', rev: 0, toast: null, navSolid: false,
+      nl: { email: '', status: 'idle', msg: '' }, club: { name: '', email: '', status: 'idle', msg: '' },
+      co: { name: '', email: '', phone: '', time: '', notes: '' }, coErr: {}, coStatus: 'idle', order: null,
+      w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+      reduced: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    };
+  })();
+
+  componentDidMount() {
+    this.onResize = () => this.setState({ w: window.innerWidth });
+    this.onScroll = () => this.handleScroll();
+    this.onKey = e => { if (e.key === 'Escape') this.setState({ basketOpen: false, searchOpen: false, accountOpen: false, menuOpen: false, info: null }); };
+    window.addEventListener('resize', this.onResize);
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    window.addEventListener('keydown', this.onKey);
+    this.afterNav();
+    try { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), d = x.createImageData(160, 160);
+      for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255 | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+      x.putImageData(d, 0, 0); this.setState({ grain: c.toDataURL('image/png') }); } catch (e) {}
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('keydown', this.onKey);
+    this.killHero(); if (this.io) this.io.disconnect();
+  }
+  componentDidUpdate(pp, ps) {
+    if (this.state.searchOpen && !ps.searchOpen) setTimeout(() => this.searchRef.current && this.searchRef.current.focus(), 30);
+    if (this.state.basketOpen && !ps.basketOpen) setTimeout(() => this.closeRef.current && this.closeRef.current.focus(), 60);
+    if (pp.heroFramePattern !== this.props.heroFramePattern || pp.heroFrameCount !== this.props.heroFrameCount || pp.heroScrollLength !== this.props.heroScrollLength || (ps.w < 820) !== (this.state.w < 820)) this.afterNav();
+  }
+
+  // ---------- hero ----------
+  afterNav() { clearTimeout(this.navT); this.navT = setTimeout(() => { this.setupHero(); this.setupReveal(); this.handleScroll(); }, 40); }
+  killHero() { clearTimeout(this.heroRetry); if (this.st) { if (this.st.scrollTrigger) this.st.scrollTrigger.kill(); this.st.kill(); this.st = null; } }
+  setupHero(tries = 0) {
+    this.killHero();
+    const el = this.heroRef.current; if (!el) { this.H = null; return; }
+    this.H = {}; el.querySelectorAll('[data-h]').forEach(n => { (this.H[n.dataset.h] = this.H[n.dataset.h] || []).push(n); });
+    this.stages = el.querySelectorAll('[data-stage]');
+    this.initSeq();
+    if (this.state.reduced) { this.applyHero(1); return; }
+    const g = window.gsap, ST = window.ScrollTrigger;
+    if (!g || !ST) { this.fallback = true; this.handleScroll(); if (tries < 24) this.heroRetry = setTimeout(() => this.setupHero(tries + 1), 250); return; }
+    try {
+      g.registerPlugin(ST);
+      const o = { p: 0 };
+      this.st = g.fromTo(o, { p: 0 }, { p: 1, ease: 'none', onUpdate: () => this.applyHero(o.p),
+        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+      this.fallback = false;
+      requestAnimationFrame(() => { try { ST.refresh(); } catch (e) {} });
+      this.applyHero(o.p);
+    } catch (e) { this.fallback = true; this.handleScroll(); }
+  }
+  applyHero(p) {
+    this.lastP = p; const H = this.H; if (!H) return;
+    const one = k => H[k] && H[k][0];
+    const set = (k, s) => { const n = one(k); if (n) Object.assign(n.style, s); };
+    const milk = ss(.12, .30, p), mat = ss(.45, .63, p), foam = ss(.65, .82, p), fin = ss(.84, .95, p), t1 = 1 - ss(.03, .12, p);
+    const stage = p < .12 ? 0 : p < .30 ? 1 : p < .45 ? 2 : p < .65 ? 3 : p < .84 ? 4 : 5;
+    if (this.seq) this.drawSeq(p);
+    else if (one('milk')) {
+      set('milk', { height: (54 * milk) + '%' });
+      set('matcha', { height: (30 * mat) + '%', bottom: (54 - 8 * mat) + '%' });
+      set('foam', { height: (18 * foam) + '%' });
+      const cr = ss(.74, .83, p); set('crown', { opacity: cr > 0 ? 1 : 0, transform: `scaleY(${cr})` });
+      (H.ice || []).forEach((n, i) => {
+        const f = ss(.30 + i * .028, .40 + i * .028, p), r = [8, -12, 16, -6][i];
+        n.style.opacity = f > 0 ? 1 : 0;
+        n.style.transform = `translateY(${(-(1 - f) * 900).toFixed(1)}%) rotate(${(r + (1 - f) * 50).toFixed(1)}deg)`;
+      });
+      const level = foam > 0 ? 76 + 18 * foam : mat > 0 ? 54 + 22 * mat : 54 * milk;
+      let col = '#FBF5EA', w = '5%', op = bump(.12, .30, p);
+      if (p >= .30 && p < .64) { col = '#6F8A42'; w = '3.6%'; op = bump(.45, .63, p); }
+      else if (p >= .64) { col = '#EFC3C7'; w = '11%'; op = bump(.65, .81, p); }
+      set('stream', { bottom: level + '%', background: col, width: w, opacity: op });
+      set('cup', { transform: `scale(${1 + .05 * fin})` });
+      const cap = one('cap'); if (cap) { if (CAPTIONS[stage]) cap.textContent = CAPTIONS[stage]; cap.style.opacity = (stage > 0 && stage < 5) ? 1 : 0; }
+    }
+    set('t1', { opacity: t1, transform: `translateY(${(-28 * (1 - t1)).toFixed(1)}px)`, pointerEvents: t1 > .5 ? 'auto' : 'none' });
+    set('t6', { opacity: fin, transform: `translateY(${(28 * (1 - fin)).toFixed(1)}px)`, pointerEvents: fin > .5 ? 'auto' : 'none' });
+    set('ind', { opacity: 1 - ss(0, .05, p) });
+    set('bar', { width: (p * 100).toFixed(2) + '%' });
+    if (this.stages) this.stages.forEach((n, i) => { n.style.opacity = i === stage ? 1 : i < stage ? .6 : .32; });
+  }
+  initSeq() {
+    const pat = this.props.heroFramePattern, n = +this.props.heroFrameCount || 0;
+    if (!pat || !n) { this.seq = null; return; }
+    if (this.seq && this.seq.pat === pat && this.seq.n === n) return;
+    const seq = { pat, n, frames: new Array(n), loaded: 0, cur: 0 }; this.seq = seq;
+    const url = i => pat.replace(/#+/, m => String(i + 1).padStart(m.length, '0'));
+    const order = [], seen = new Set();
+    [16, 8, 4, 2, 1].forEach(s => { for (let i = 0; i < n; i += s) if (!seen.has(i)) { seen.add(i); order.push(i); } });
+    let k = 0;
+    const next = () => {
+      if (this.seq !== seq || k >= order.length) return;
+      const i = order[k++], img = new Image(); img.decoding = 'async';
+      img.onload = img.onerror = () => {
+        img.ok = img.naturalWidth > 0; seq.loaded++;
+        const L = this.H && this.H.loader && this.H.loader[0];
+        if (L) { const pct = Math.round(seq.loaded / n * 100); L.textContent = pct < 100 ? `Loading frames · ${pct}%` : ''; }
+        if (seq.loaded === 1 || Math.abs(i - seq.cur) <= 2) this.drawSeq(this.lastP || 0);
+        next();
+      };
+      img.src = url(i); seq.frames[i] = img;
+    };
+    for (let c = 0; c < 6; c++) next();
+  }
+  drawSeq(p) {
+    const s = this.seq, cv = this.canvasRef.current; if (!s || !cv) return;
+    const idx = Math.round(p * (s.n - 1)); s.cur = idx;
+    let img = null;
+    for (let d = 0; d < s.n && !img; d++) { for (const j of [idx - d, idx + d]) { const f = s.frames[j]; if (f && f.ok) { img = f; break; } } }
+    if (!img) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = Math.round(cv.clientWidth * dpr), ch = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    const ctx = cv.getContext('2d'), sc = Math.min(cw / img.naturalWidth, ch / img.naturalHeight, dpr);
+    const w = img.naturalWidth * sc, h = img.naturalHeight * sc;
+    ctx.clearRect(0, 0, cw, ch); ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
+  handleScroll() {
+    const h = this.heroRef.current; let solid = true;
+    if (this.state.view === 'home' && h) {
+      const r = h.getBoundingClientRect(); solid = r.bottom < 90;
+      if (this.fallback && !this.state.reduced) this.applyHero(clamp(-r.top / Math.max(1, r.height - window.innerHeight)));
+    }
+    if (solid !== this.state.navSolid) this.setState({ navSolid: solid });
+    if (!this.state.reduced) document.querySelectorAll('[data-parallax]').forEach(el => {
+      const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
+      const c = r.top + r.height / 2 - window.innerHeight / 2;
+      el.style.transform = `translate3d(0,${(-c * parseFloat(el.dataset.parallax)).toFixed(1)}px,0)`;
+    });
+  }
+  setupReveal() {
+    if (this.io) this.io.disconnect();
+    const els = document.querySelectorAll('[data-reveal]');
+    const show = el => { el.style.clipPath = 'inset(0% 0 0 0 round 28px)'; };
+    if (this.state.reduced || !('IntersectionObserver' in window)) { els.forEach(show); return; }
+    this.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); this.io.unobserve(e.target); } }), { threshold: .2 });
+    els.forEach(el => this.io.observe(el));
+  }
+
+  // ---------- navigation ----------
+  go(view, extra = {}, anchor) {
+    this.setState({ view, menuOpen: false, searchOpen: false, accountOpen: false, basketOpen: false, ...extra }, () => {
+      try { sessionStorage.setItem('aom_nav', JSON.stringify({ view: this.state.view, pid: this.state.pid })); } catch (e) {}
+      if (anchor) setTimeout(() => { const el = document.getElementById(anchor); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: this.state.reduced ? 'auto' : 'smooth' }); }, 90);
+      else window.scrollTo(0, 0);
+      this.afterNav();
+    });
+  }
+  openProduct(pid) { this.go('product', { pid, cfg: mkCfg(pid), qty: 1 }); }
+  customizeHome(pid) { this.setState({ cfg: mkCfg(pid) }); this.go('home', {}, 'build'); }
+
+  // ---------- cart ----------
+  saveCart(cart) { this.setState({ cart }); try { localStorage.setItem('aom_cart_v1', JSON.stringify(cart)); } catch (e) {} }
+  add(pid, cfg, qty, ev) {
+    const p = byId(pid), isD = p.type === 'drink';
+    const c = isD ? (cfg && cfg.pid === pid ? cfg : mkCfg(pid)) : null;
+    const unit = isD ? priceOf(c) : p.price;
+    const key = pid + '|' + (c ? JSON.stringify({ m: c.milk, s: c.sweet, e: Object.keys(c.extras).filter(k => c.extras[k]).sort() }) : '');
+    const cart = this.state.cart.map(x => ({ ...x }));
+    const ex = cart.find(x => x.key === key);
+    if (ex) ex.qty += qty; else cart.push({ key, pid, name: p.name, opts: c ? optsLabel(c) : '', unit, qty, tint: p.tint, cfg: c });
+    this.saveCart(cart);
+    this.fly(ev, p.tint);
+    clearTimeout(this.toastT);
+    this.setState({ toast: `${qty > 1 ? qty + ' × ' : ''}${p.name} added` });
+    this.toastT = setTimeout(() => this.setState({ toast: null }), 3400);
+  }
+  fly(ev, tint) {
+    const tgt = this.basketRef.current; if (!tgt) return;
+    const bumpIt = () => tgt.animate && tgt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14) rotate(-5deg)' }, { transform: 'scale(.97) rotate(2deg)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
+    const src = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
+    if (this.state.reduced || !src || !document.body.animate) { bumpIt(); return; }
+    const t = tgt.getBoundingClientRect();
+    const x0 = src.left + src.width / 2 - 18, y0 = src.top + src.height / 2 - 18;
+    const dx = t.left + t.width / 2 - 18 - x0, dy = t.top + t.height / 2 - 18 - y0;
+    const d = document.createElement('div');
+    Object.assign(d.style, { position: 'fixed', left: x0 + 'px', top: y0 + 'px', width: '36px', height: '36px', borderRadius: '50%', background: tint, border: '3px solid #FFF9F1', boxShadow: '0 8px 18px -8px rgba(48,43,40,.5)', zIndex: 9999, pointerEvents: 'none' });
+    document.body.appendChild(d);
+    const a = d.animate([
+      { transform: 'translate(0,0) scale(.6)', opacity: 0 },
+      { transform: `translate(${dx * .35}px,${dy * .35 - 140}px) scale(1.15)`, opacity: 1, offset: .4 },
+      { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: .8 }
+    ], { duration: 820, easing: 'cubic-bezier(.45,0,.25,1)' });
+    a.onfinish = () => { d.remove(); bumpIt(); };
+  }
+  setQty(key, dlt) { this.saveCart(this.state.cart.map(x => x.key === key ? { ...x, qty: x.qty + dlt } : x).filter(x => x.qty > 0)); }
+  remove(key) { this.saveCart(this.state.cart.filter(x => x.key !== key)); }
+
+  setCfg(patch) { this.setState(s => ({ cfg: { ...s.cfg, ...patch } })); }
+  toggleExtra(id) { this.setState(s => ({ cfg: { ...s.cfg, extras: { ...s.cfg.extras, [id]: !s.cfg.extras[id] } } })); }
+
+  optGroups(c) {
+    const p = byId(c.pid);
+    const groups = [
+      { label: 'Milk', hint: 'Whole milk is always free. Plant milks are +$0.75.', opts: MILKS.map(m => ({ name: m.name, sub: m.id === p.baseMilk ? 'In the recipe' : (m.price ? '+' + fmt(m.price) : 'Free'), sel: c.milk === m.id, onClick: () => this.setCfg({ milk: m.id }) })) },
+      { label: 'Sweetness', hint: 'Regular is how we make it.', opts: SWEET.map(s => ({ name: s, sub: s === 'Regular' ? 'House standard' : 'No charge', sel: c.sweet === s, onClick: () => this.setCfg({ sweet: s }) })) },
+      { label: 'Extras', hint: p.includes.length ? 'Toppings already in this recipe are included in the price. Selecting one adds an extra portion.' : 'Add as many as you like.', opts: EXTRAS.map(e => {
+        const inc = p.includes.includes(e.id), on = !!c.extras[e.id];
+        return { name: e.name, sub: inc ? (on ? 'Included + extra portion, +' + fmt(e.price) : 'Included · tap for extra +' + fmt(e.price)) : '+' + fmt(e.price), sel: on, inc, onClick: () => this.toggleExtra(e.id) };
+      }) }
+    ];
+    return groups.map(g => ({ ...g, opts: g.opts.map(o => ({ ...o, pressed: o.sel ? 'true' : 'false', bg: o.sel ? '#34472C' : (o.inc ? '#EEF2E2' : 'rgba(255,249,241,.75)'), bgP: o.sel ? '#34472C' : (o.inc ? '#EEF2E2' : '#FFF9F1'), fg: o.sel ? '#FFF9F1' : '#302B28', border: o.sel ? '#34472C' : (o.inc ? '#718C45' : 'rgba(48,43,40,.2)') })) }));
+  }
+
+  vm(p, i) {
+    return { ...p, no: 'No. 0' + (i + 1), priceStr: fmt(p.price), hasBadge: !!p.badge, hasFlavor: !!p.flavor, hasImg: !!p.img, isDrink: p.type === 'drink', catName: catName(p.cat),
+      label: (p.type === 'drink' ? 'product shot · ' : 'pastry shot · ') + p.name.toLowerCase(), viewLabel: 'View ' + p.name,
+      offset: i === 1 && this.state.w >= 820 ? '88px' : '0px',
+      imgBg: p.img ? `url("${p.img}")` : 'none', onOpen: () => this.openProduct(p.id), onCustomize: () => this.customizeHome(p.id), onAdd: ev => this.add(p.id, null, 1, ev) };
+  }
+
+  submitNl(e) {
+    e.preventDefault(); const email = this.state.nl.email.trim();
+    if (!email) return this.setState({ nl: { email, status: 'error', msg: 'Please enter your email address.' } });
+    if (!EMAIL.test(email)) return this.setState({ nl: { email, status: 'error', msg: "That email doesn't look quite right. Try name@example.com." } });
+    this.setState({ nl: { email, status: 'loading', msg: '' } });
+    setTimeout(() => this.setState({ nl: { email: '', status: 'success', msg: "You're in. (Demo mode: your email wasn't stored or sent anywhere.)" } }), 800);
+  }
+  submitClub(e) {
+    e.preventDefault(); const { name, email } = this.state.club;
+    if (!name.trim()) return this.setState(s => ({ club: { ...s.club, status: 'error', msg: 'Please add your first name.' } }));
+    if (!EMAIL.test(email.trim())) return this.setState(s => ({ club: { ...s.club, status: 'error', msg: 'Please enter a valid email address.' } }));
+    this.setState(s => ({ club: { ...s.club, status: 'loading', msg: '' } }));
+    setTimeout(() => this.setState(s => ({ club: { name: '', email: '', status: 'success', msg: `Welcome to the Club, ${s.club.name.trim()}. This is a demo, so no account was created.` } })), 800);
+  }
+  placeOrder(e) {
+    e.preventDefault(); const co = this.state.co, err = {};
+    if (co.name.trim().length < 2) err.name = 'Please tell us your name for the order.';
+    if (!EMAIL.test(co.email.trim())) err.email = 'Please enter a valid email address.';
+    if (co.phone && !/^[\d\s()+-]{7,}$/.test(co.phone)) err.phone = 'That phone number looks incomplete.';
+    if (!co.time) err.time = 'Choose a pickup time.';
+    if (Object.keys(err).length) return this.setState({ coErr: err });
+    if (!this.state.cart.length) return;
+    this.setState({ coStatus: 'loading', coErr: {} });
+    setTimeout(() => {
+      const items = this.state.cart.map(c => ({ ...c, lineStr: fmt(c.unit * c.qty) }));
+      const sub = this.state.cart.reduce((a, c) => a + c.unit * c.qty, 0);
+      const order = { no: 'AOM-DEMO-' + Math.floor(1000 + Math.random() * 9000), name: co.name.trim().split(' ')[0], time: co.time.toLowerCase(), items, totalStr: fmt(sub * 1.08) };
+      this.saveCart([]);
+      this.setState({ coStatus: 'idle', co: { name: '', email: '', phone: '', time: '', notes: '' } });
+      this.go('confirm', { order });
+    }, 1400);
+  }
+
+  renderVals() {
+    const s = this.state, mob = s.w < 820, isHome = s.view === 'home';
+    const solid = !isHome || s.navSolid;
+    const cfgP = byId(s.cfg.pid);
+    const cnt = s.cart.reduce((a, c) => a + c.qty, 0);
+    const sub = s.cart.reduce((a, c) => a + c.unit * c.qty, 0);
+    const scrollToId = id => this.go('home', {}, id);
+    const len = +this.props.heroScrollLength || 600;
+    const usesSeq = !!(this.props.heroFramePattern && +this.props.heroFrameCount);
+    const ex = s.cfg.extras, inc = cfgP.includes;
+    const hasS = ex.sfoam || inc.includes('sfoam'), hasV = ex.vfoam || inc.includes('vfoam');
+    const foamCol = hasS ? '#EFC3C7' : hasV ? '#F4E8CE' : cfgP.id === 'blueberry-dream' ? cfgP.foam : 'transparent';
+    const foamOn = foamCol !== 'transparent';
+    const extraFoam = (ex.sfoam && inc.includes('sfoam')) || (ex.vfoam && inc.includes('vfoam')) || (ex.sfoam && ex.vfoam);
+    const puree = ex.puree || inc.includes('puree');
+    const chip = sel => ({ pressed: sel ? 'true' : 'false', bg: sel ? '#34472C' : 'transparent', fg: sel ? '#FFF9F1' : '#302B28', border: sel ? '#34472C' : 'rgba(48,43,40,.25)' });
+    const q = s.q.trim().toLowerCase();
+    const results = (q ? PRODUCTS.filter(p => (p.name + ' ' + p.desc + ' ' + catName(p.cat)).toLowerCase().includes(q)) : PRODUCTS.slice(0, 4)).map((p, i) => this.vm(p, i));
+    const coF = (k, label, type, auto, ph) => ({ label, type, auto, ph, value: s.co[k], err: s.coErr[k] || '', invalid: s.coErr[k] ? 'true' : 'false', line: s.coErr[k] ? '#A3434F' : 'rgba(48,43,40,.35)', onChange: e => { const v = e.target.value; this.setState(st => ({ co: { ...st.co, [k]: v }, coErr: { ...st.coErr, [k]: '' } })); } });
+    const cartItems = s.cart.map(c => ({ ...c, opts: c.opts || 'As made', unitStr: fmt(c.unit), lineStr: fmt(c.unit * c.qty), qtyLabel: 'Quantity of ' + c.name, removeLabel: 'Remove ' + c.name,
+      dec: () => this.setQty(c.key, -1), inc: () => this.setQty(c.key, 1), remove: () => this.remove(c.key) }));
+    const prod = { ...this.vm(byId(s.pid), 0) };
+    const unitNow = prod.isDrink ? priceOf(s.cfg.pid === s.pid ? s.cfg : mkCfg(s.pid)) : prod.price;
+    return {
+      mob, desk: !mob, isHome, isMenu: s.view === 'menu', isProduct: s.view === 'product', isCheckout: s.view === 'checkout', isConfirm: s.view === 'confirm',
+      showGrain: this.props.showGrain ?? true,
+      grainBg: s.grain ? 'url(' + s.grain + ')' : 'none',
+      heroH: mob ? 'min(13vw,9vh)' : 'clamp(48px,min(7.4vw,13vh),140px)', cupW: mob ? 'min(46vw,30vh)' : 'clamp(140px,min(20vw,40vh),320px)', heroWrap: mob ? 'wrap' : 'nowrap', showStages: !mob && s.w >= 900,
+      navBg: solid || s.menuOpen ? 'rgba(255,249,241,.96)' : 'rgba(255,249,241,0)',
+      navBorder: solid ? 'rgba(48,43,40,.1)' : 'rgba(48,43,40,0)',
+      navLinks: [
+        { label: 'Home', onClick: () => this.go('home'), cur: isHome },
+        { label: 'Our Menu', onClick: () => this.go('menu'), cur: s.view === 'menu' || s.view === 'product' },
+        { label: 'Our Story', onClick: () => scrollToId('story') },
+        { label: 'Matcha Club', onClick: () => scrollToId('club') }
+      ].map(l => ({ ...l, current: l.cur ? 'page' : 'false', line: l.cur ? '#302B28' : 'rgba(48,43,40,0)' })),
+      goHome: () => this.go('home'), goMenu: () => this.go('menu'), goClub: () => scrollToId('club'),
+      goCheckout: () => this.go('checkout'),
+      heroCta: () => this.openProduct('strawberry-cloud'),
+      openSearch: () => this.setState({ searchOpen: true, accountOpen: false }), closeSearch: () => this.setState({ searchOpen: false }),
+      toggleAccount: () => this.setState(st => ({ accountOpen: !st.accountOpen })), accountExpanded: s.accountOpen ? 'true' : 'false',
+      openMenu: () => this.setState({ menuOpen: true }), closeMenu: () => this.setState({ menuOpen: false }), menuExpanded: s.menuOpen ? 'true' : 'false',
+      openBasket: () => this.setState({ basketOpen: true, toast: null, accountOpen: false }), closeBasket: () => this.setState({ basketOpen: false }),
+      basketOpen: s.basketOpen, basketHidden: s.basketOpen ? 'false' : 'true', basketX: s.basketOpen ? 'translateX(0)' : 'translateX(104%)', basketVis: s.basketOpen ? 'visible' : 'hidden',
+      basketLabel: `Open basket, ${cnt} item${cnt === 1 ? '' : 's'}`, cartCount: cnt,
+      itemsLabel: cnt ? `${cnt} item${cnt === 1 ? '' : 's'}` : 'Empty',
+      basketRef: this.basketRef, heroRef: this.heroRef, sigRef: this.sigRef, canvasRef: this.canvasRef, searchRef: this.searchRef, closeRef: this.closeRef,
+      searchOpen: s.searchOpen, accountOpen: s.accountOpen, menuOpen: s.menuOpen, info: s.info, closeInfo: () => this.setState({ info: null }),
+      toast: s.toast,
+      heroLen: s.reduced ? '100vh' : Math.round(len * (mob ? .75 : 1)) + 'vh', usesSeq, usesCss: !usesSeq,
+      sigProducts: PRODUCTS.filter(p => p.cat === 'cloud').map((p, i) => this.vm(p, i)),
+      sigPrev: () => { const el = this.sigRef.current; el && el.scrollBy({ left: -el.clientWidth * .6, behavior: 'smooth' }); },
+      sigNext: () => { const el = this.sigRef.current; el && el.scrollBy({ left: el.clientWidth * .6, behavior: 'smooth' }); },
+      drinkChips: PRODUCTS.filter(p => p.type === 'drink').map(p => ({ name: p.name, ...chip(s.cfg.pid === p.id), onClick: () => this.setState({ cfg: mkCfg(p.id) }) })),
+      optGroups: this.optGroups(s.cfg),
+      cfgName: cfgP.name, cfgOpts: optsLabel(s.cfg), cfgTotal: fmt(priceOf(s.cfg)),
+      addCfg: ev => this.add(s.cfg.pid, s.cfg, 1, ev),
+      pv: { milk: MILKS.find(m => m.id === s.cfg.milk).color, matcha: ex.shot ? '#4F6A2E' : '#718C45', foam: foamOn ? foamCol : 'transparent', foamH: foamOn ? (extraFoam ? '30%' : '22%') : '0%', crown: foamOn ? 1 : 0, pureeH: puree ? (ex.puree && inc.includes('puree') ? '16%' : '10%') : '0%' },
+      rewards: REWARDS,
+      club: s.club, clubSetName: e => { const v = e.target.value; this.setState(st => ({ club: { ...st.club, name: v } })); }, clubSetEmail: e => { const v = e.target.value; this.setState(st => ({ club: { ...st.club, email: v } })); },
+      clubSubmit: e => this.submitClub(e), clubBtn: s.club.status === 'loading' ? 'Joining…' : 'Join the Club', clubMsgColor: s.club.status === 'error' ? '#F5DDDE' : '#DDE5C9',
+      review: REVIEWS[s.rev], revKey: 'r' + s.rev, revCount: `0${s.rev + 1} / 0${REVIEWS.length}`,
+      revPrev: () => this.setState(st => ({ rev: (st.rev + REVIEWS.length - 1) % REVIEWS.length })), revNext: () => this.setState(st => ({ rev: (st.rev + 1) % REVIEWS.length })),
+      nl: s.nl, nlSet: e => { const v = e.target.value; this.setState(st => ({ nl: { ...st.nl, email: v, status: st.nl.status === 'error' ? 'idle' : st.nl.status } })); },
+      nlSubmit: e => this.submitNl(e), nlBtn: s.nl.status === 'loading' ? 'Adding you…' : 'Count Me In!', nlMsg: s.nl.msg, nlInvalid: s.nl.status === 'error' ? 'true' : 'false', nlMsgColor: s.nl.status === 'error' ? '#A3434F' : '#34472C',
+      filters: [{ id: 'all', name: 'All', n: PRODUCTS.length }, ...CATS.map(c => ({ id: c.id, name: c.name, n: PRODUCTS.filter(p => p.cat === c.id).length }))].map(f => ({ label: f.name, count: f.n, ...chip(s.filter === f.id), onClick: () => this.setState({ filter: f.id }) })),
+      menuGroups: CATS.filter(c => s.filter === 'all' || s.filter === c.id).map((c, gi) => ({ ...c, no: '0' + (CATS.indexOf(c) + 1), items: PRODUCTS.filter(p => p.cat === c.id).map((p, i) => ({ ...this.vm(p, i), offset: '0px' })) })),
+      prod, qty: s.qty, qtyDec: () => this.setState(st => ({ qty: Math.max(1, st.qty - 1) })), qtyInc: () => this.setState(st => ({ qty: Math.min(20, st.qty + 1) })),
+      prodTotal: fmt(unitNow * s.qty), addProd: ev => this.add(s.pid, s.cfg, s.qty, ev),
+      cartItems, cartEmpty: !s.cart.length, cartFull: !!s.cart.length,
+      subtotalStr: fmt(sub), taxStr: fmt(sub * .08), totalStr: fmt(sub * 1.08),
+      co: s.co, coErr: s.coErr,
+      coFields: [coF('name', 'Full name', 'text', 'name', ''), coF('email', 'Email', 'email', 'email', 'For your demo receipt'), coF('phone', 'Phone (optional)', 'tel', 'tel', '')],
+      coSetTime: e => { const v = e.target.value; this.setState(st => ({ co: { ...st.co, time: v }, coErr: { ...st.coErr, time: '' } })); },
+      coSetNotes: e => { const v = e.target.value; this.setState(st => ({ co: { ...st.co, notes: v } })); },
+      timeInvalid: s.coErr.time ? 'true' : 'false', timeLine: s.coErr.time ? '#A3434F' : 'rgba(48,43,40,.35)',
+      placeOrder: e => this.placeOrder(e), coLoading: s.coStatus === 'loading', coBtn: s.coStatus === 'loading' ? 'Creating demo order…' : 'Place Demo Order · ' + fmt(sub * 1.08),
+      coFormErr: Object.values(s.coErr).some(Boolean) ? 'A few details need a look before we can continue.' : '',
+      order: s.order || { name: '', no: '', time: '', items: [], totalStr: '' },
+      q: s.q, setQ: e => this.setState({ q: e.target.value }), results, searchHead: q ? (results.length ? `${results.length} result${results.length === 1 ? '' : 's'}` : `Nothing matches “${s.q}”. Try “strawberry” or “cookie”.`) : 'Popular right now',
+      footLinks: [
+        { label: 'Our Menu', onClick: () => this.go('menu') }, { label: 'Our Story', onClick: () => scrollToId('story') }, { label: 'Matcha Club', onClick: () => scrollToId('club') },
+        { label: 'FAQs', onClick: () => this.setState({ info: 'FAQs' }) }, { label: 'Privacy Policy', onClick: () => this.setState({ info: 'Privacy Policy' }) }, { label: 'Terms', onClick: () => this.setState({ info: 'Terms' }) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
