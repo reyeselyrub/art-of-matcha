@@ -8,7 +8,9 @@
  *     → src/assets/products/strawberry-cloud.webp        (4:5, up to 1440×1800 — product page)
  *     → src/assets/products/strawberry-cloud.card.webp   (4:5, up to 960×1200  — cards, menu, search)
  *     → src/assets/products/focus.json                   (where the subject sits, for square crops)
- *   photos-raw/locations/*, photos-raw/story/*            → same idea (single 4:5 file)
+ *   photos-raw/locations/* (or Locations/), photos-raw/story/* (or Pictures/)
+ *                                                         → full-frame copy, up to 1440px wide (scenes are
+ *                                                           cropped by CSS per slot, so no pre-crop)
  *   photos-raw/frames/anything-001.jpg …                  → src/assets/hero/frames/hero-0001.webp (square, full res)
  *                                                         → src/assets/hero/frames-sm/hero-0001.webp (540px, phones)
  *
@@ -43,6 +45,8 @@ try {
 
 /* ---------- settings ---------- */
 const PHOTO = { full: { w: 1440, q: 84 }, card: { w: 960, q: 82 }, ratio: 4 / 5 };
+/** café / location / story scenes: largest slot is ~620px wide (1240px on retina) */
+const SCENE = { w: 1280, q: 80 };
 const FRAMES = { full: { max: 1080, q: 80 }, sm: { size: 540, q: 78 } };
 
 // id → aliases (keep in sync with src/data/catalog.ts)
@@ -65,6 +69,15 @@ const TARGETS = {
 };
 
 const IMG = /\.(jpe?g|png|webp|avif|heic|heif|tiff?)$/i;
+/** Folder names accepted inside photos-raw/ (case-insensitive). */
+const FOLDER_ALIASES = { products: ['products'], locations: ['locations'], story: ['story', 'pictures'], frames: ['frames'] };
+/** Find photos-raw/<folder> by any accepted name, ignoring case. */
+function rawDir(folder) {
+  if (!fs.existsSync(RAW)) return null;
+  const names = FOLDER_ALIASES[folder] ?? [folder];
+  const hit = fs.readdirSync(RAW, { withFileTypes: true }).find((d) => d.isDirectory() && names.includes(d.name.toLowerCase()));
+  return hit ? path.join(RAW, hit.name) : null;
+}
 const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '');
 /** "Strawberry_Cloud_Matcha_90c528ba_2K" → "strawberrycloudmatcha" */
 const cleanName = (file) =>
@@ -119,6 +132,21 @@ async function portraitCrop(file) {
   return { region: { left, top: y, width: cw, height: ch }, cw, focus: Math.round(focus * 100), src: { w, h }, subject: { top, bottom } };
 }
 
+/** Scenes (café, locations, story): keep the whole frame; CSS crops it per slot. */
+async function writeScene(file, folder, id) {
+  const meta = await sharp(file).rotate().metadata();
+  const [w, h] = meta.orientation >= 5 ? [meta.height, meta.width] : [meta.width, meta.height];
+  const width = Math.min(SCENE.w, w); // never upscale
+  const height = Math.round((h * width) / w);
+  if (!dry)
+    await sharp(file)
+      .rotate()
+      .resize(width, height, { kernel: 'lanczos3' })
+      .webp({ quality: SCENE.q, effort: 6, smartSubsample: true })
+      .toFile(path.join(OUT, folder, `${id}.webp`));
+  return { made: [`${id}.webp ${width}×${height}`], src: { w, h } };
+}
+
 async function writePortrait(file, folder, id, withCard) {
   const crop = await portraitCrop(file);
   const outs = [{ name: `${id}.webp`, ...PHOTO.full }];
@@ -139,8 +167,8 @@ async function writePortrait(file, folder, id, withCard) {
 }
 
 function matchFiles(folder) {
-  const dir = path.join(RAW, folder);
-  if (!fs.existsSync(dir)) return { matches: [], unmatched: [], dupes: [] };
+  const dir = rawDir(folder);
+  if (!dir) return { matches: [], unmatched: [], dupes: [] };
   const ids = TARGETS[folder];
   const lookup = new Map();
   for (const [id, names] of Object.entries(ids)) [id, ...names].forEach((n) => lookup.set(slug(n), id));
@@ -170,10 +198,15 @@ function matchFiles(folder) {
 async function photos(folder) {
   const { matches, unmatched, dupes } = matchFiles(folder);
   if (!matches.length && !unmatched.length && !dupes.length) return 0;
-  console.log(`\n${folder}`);
+  console.log(`\n${folder}  (${path.relative(root, rawDir(folder))})`);
   const focus = {};
   for (const m of matches) {
-    const { crop, made } = await writePortrait(m.path, folder, m.id, folder === 'products');
+    if (folder !== 'products') {
+      const { made, src } = await writeScene(m.path, folder, m.id);
+      console.log(`  ✓ ${m.file}\n      → ${made.join(', ')}${src.w < SCENE.w ? `  (source ${src.w}px wide — kept at its own size)` : ''}`);
+      continue;
+    }
+    const { crop, made } = await writePortrait(m.path, folder, m.id, true);
     focus[m.id] = crop.focus;
     const soft = crop.cw < PHOTO.full.w ? `  (source ${crop.src.w}px wide — kept at its own size)` : '';
     console.log(`  ✓ ${m.file}\n      → ${made.join(', ')} · subject ${Math.round(crop.subject.top * 100)}–${Math.round(crop.subject.bottom * 100)}% · square focus ${crop.focus}%${soft}`);
@@ -189,8 +222,8 @@ async function photos(folder) {
 }
 
 async function frames() {
-  const dir = path.join(RAW, 'frames');
-  if (!fs.existsSync(dir)) return 0;
+  const dir = rawDir('frames');
+  if (!dir) return 0;
   const files = fs
     .readdirSync(dir)
     .filter((f) => IMG.test(f))
@@ -229,8 +262,22 @@ async function frames() {
 
 if (!fs.existsSync(RAW)) {
   for (const d of [...Object.keys(TARGETS), 'frames']) fs.mkdirSync(path.join(RAW, d), { recursive: true });
-  console.log(`Created photos-raw/{products,locations,story,frames}. Put your originals there and run "npm run photos" again.`);
+  console.log(`Created photos-raw/{products,locations,story,frames} (Pictures/ also works for story). Put your originals there and run "npm run photos" again.`);
   process.exit(0);
+}
+
+// heads-up when the same original was dropped into two slots
+{
+  const { createHash } = await import('node:crypto');
+  const seen = new Map();
+  for (const folder of Object.keys(TARGETS)) {
+    for (const m of matchFiles(folder).matches) {
+      const h = createHash('md5').update(fs.readFileSync(m.path)).digest('hex');
+      const prev = seen.get(h);
+      if (prev) console.log(`⚠ ${folder}/${m.file} is the same image as ${prev} — both slots will show the same photo.`);
+      else seen.set(h, `${folder}/${m.file}`);
+    }
+  }
 }
 
 let total = 0;

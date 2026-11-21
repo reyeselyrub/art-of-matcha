@@ -69,7 +69,7 @@ Photos are only used on the menu and product pages.
 
 | File | Where |
 |---|---|
-| `hero.jpg` | Home → "Find Your Little Matcha Corner" arched image (4:5) |
+| `hero.jpg` | Home → "Find Your Little Matcha Corner" arched image (4:5). Optional — without it the home teaser uses `blush` |
 | `blush.jpg` | Locations page → The Blush House (4:5) |
 | `greenhouse.jpg` | Locations page → The Greenhouse (4:5) |
 
@@ -79,6 +79,10 @@ Photos are only used on the menu and product pages.
 |---|---|
 | `interior.jpg` | Home → Our Story, large arched image ("café interior · morning light") |
 | `whisk.jpg` | Home → Our Story, small image ("whisk · close-up") |
+
+`npm run photos` also reads `photos-raw/Pictures/` and `photos-raw/Locations/` (any capitalisation) and
+saves café/story photos uncropped, up to 1280px wide, as WebP. The frames switch between tall arches and wide
+tablet shapes, so the framing of each photo is set in `SCENE_POSITION` in `src/assets/index.ts`.
 
 ## hero/frames/ — the scroll-controlled hero (e.g. your Google Flow animation)
 

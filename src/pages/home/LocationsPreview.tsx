@@ -33,7 +33,7 @@ export function LocationsPreview() {
         </div>
         <div className={s.visual}>
           <div className={s.image} data-reveal="">
-            <span className={s.photo} aria-hidden="true" style={{ backgroundImage: bgImage(photo) }} />
+            <span className={s.photo} aria-hidden="true" style={{ backgroundImage: bgImage(photo), backgroundPosition: assets.locationPosition('hero') }} />
             {!photo && <span className={s.imgLabel}>lifestyle · window seat at the blush house</span>}
           </div>
           <p className={s.note} aria-hidden="true">save me a seat</p>

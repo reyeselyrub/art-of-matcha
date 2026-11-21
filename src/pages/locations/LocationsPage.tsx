@@ -19,7 +19,7 @@ export function LocationsPage() {
             <article key={l.id} className={s.location} aria-labelledby={hid}>
               <div className={s.imageCol}>
                 <div className={s.image} style={{ borderRadius: i % 2 ? '32px 32px 320px 320px' : '320px 320px 32px 32px', backgroundColor: l.tint }}>
-                  <span className={s.photo} aria-hidden="true" style={{ backgroundImage: bgImage(photo) }} />
+                  <span className={s.photo} aria-hidden="true" style={{ backgroundImage: bgImage(photo), backgroundPosition: assets.locationPosition(l.id) }} />
                   {!photo && <span className={s.imgLabel}>{l.label}</span>}
                 </div>
                 <div className={s.circle} aria-hidden="true" style={{ backgroundColor: l.tint2 }} />

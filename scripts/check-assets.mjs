@@ -103,6 +103,8 @@ function checkFolder(dir, names, title) {
     if (matches[0]) {
       used.add(matches[0]);
       checkPhoto(A(dir, matches[0]), label + (card ? ' (+ card)' : ''));
+    } else if (dir === 'locations' && id === 'hero' && files.some((f) => stem(f) === 'blush')) {
+      console.log(`  ${c.d('· ' + label.padEnd(26) + ' uses blush photo  (add locations/hero.webp for a separate image)')}`);
     } else console.log(`  ${c.d('· ' + label.padEnd(26) + ' placeholder  (add ' + dir + '/' + id + '.webp)')}`);
   }
   for (const f of files) {
