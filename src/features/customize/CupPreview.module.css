@@ -1,0 +1,12 @@
+/* Illustrative live preview cup (home builder) */
+.cup { position:relative;width:min(180px,46vw);aspect-ratio:3/4.1;margin-top:28px }
+.glass { position:absolute;inset:0;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:rgba(221,229,201,.7) }
+.liquid { position:absolute;top:3px;bottom:3px;left:4px;right:4px;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:#FBF8F1;overflow:hidden }
+.puree { position:absolute;left:0;right:0;bottom:0;background:#E3A7AE;transition:height .5s }
+.milk { position:absolute;left:0;right:0;height:46%;transition:all .5s }
+.matcha { position:absolute;left:0;right:0;bottom:44%;height:32%;transition:all .5s }
+.foam { position:absolute;left:0;right:0;top:0;transition:all .5s }
+.crown { position:absolute;left:4%;right:4%;top:-10%;height:14%;transition:opacity .5s }
+.crownL { position:absolute;left:0;bottom:0;width:44%;aspect-ratio:1;border-radius:50% }
+.crownM { position:absolute;left:25%;bottom:10%;width:50%;aspect-ratio:1;border-radius:50% }
+.crownR { position:absolute;right:0;bottom:0;width:44%;aspect-ratio:1;border-radius:50% }

@@ -1,0 +1,19 @@
+.locationsPreview { padding:clamp(96px,11vw,170px) 0;border-bottom:1px solid rgba(48,43,40,.12) }
+.inner { max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(48px,6vw,110px);align-items:center }
+.eyebrow { margin:0 0 22px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500 }
+.title { margin:0;font-family:var(--aom-font-display);font-weight:500;font-size:clamp(50px,6.4vw,108px);line-height:.92;letter-spacing:-.025em;text-wrap:balance }
+.accent { font-weight:400;color:var(--aom-matcha) }
+.lede { margin:24px 0 36px;font-size:17px;line-height:1.6;max-width:40ch }
+.list { list-style:none;margin:0;padding:0;border-bottom:1px solid rgba(48,43,40,.14) }
+.row { width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:24px 0;border:0;border-top:1px solid rgba(48,43,40,.14);background:none;cursor:pointer;text-align:left;transition:padding .45s cubic-bezier(.2,.7,.2,1) }
+.row:hover { padding-left:14px }
+.rowText { display:flex;flex-direction:column;gap:6px }
+.rowName { font-family:var(--aom-font-display);font-size:clamp(32px,3vw,44px);line-height:1 }
+.rowMeta { font-size:13.5px }
+.outlineBtn { margin-top:32px;height:52px;padding:0 26px;border-radius:999px;border:1px solid var(--aom-ink);background:transparent;cursor:pointer;font-size:15px;font-weight:500;transition:background .25s,color .25s }
+.outlineBtn:hover { background:var(--aom-ink);color:var(--aom-cream) }
+.visual { position:relative }
+.image { position:relative;aspect-ratio:4/5;max-height:720px;border-radius:360px 360px 28px 28px;overflow:hidden;clip-path:inset(18% 0 0 0 round 28px);transition:clip-path 1.4s cubic-bezier(.2,.7,.2,1);background-color:var(--aom-pink);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 2px,transparent 2px 14px) }
+.photo { position:absolute;inset:0;background-size:cover;background-position:center }
+.imgLabel { position:absolute;left:24px;bottom:22px;font-family:var(--aom-font-mono);font-size:10.5px;color:rgba(48,43,40,.75) }
+.note { position:absolute;left:-2%;bottom:8%;margin:0;padding:6px 16px;background:var(--aom-cream);border-radius:999px;font-family:var(--aom-font-script);font-size:clamp(24px,2.2vw,30px);color:var(--aom-matcha);transform:rotate(-5deg) }

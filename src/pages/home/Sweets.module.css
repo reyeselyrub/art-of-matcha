@@ -1,0 +1,27 @@
+.sweets { background:var(--aom-blush);padding:clamp(96px,11vw,170px) 0 }
+.inner { max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px) }
+.head { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 64px;margin-bottom:clamp(48px,6vw,88px) }
+.title { margin:0;flex:1 1 520px;font-family:var(--aom-font-display);font-weight:500;font-size:clamp(52px,7.4vw,128px);line-height:.9;letter-spacing:-.025em }
+.accent { font-weight:400;color:var(--aom-matcha) }
+.intro { flex:0 1 360px;display:flex;flex-direction:column;align-items:flex-start;gap:18px }
+.lede { margin:0;font-size:17px;line-height:1.6;text-wrap:pretty }
+.textLink { background:none;border:0;border-bottom:1px solid var(--aom-ink);padding:6px 0;cursor:pointer;font-size:14px }
+.grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(24px,2.6vw,40px);align-items:start }
+.card { display:flex;flex-direction:column;gap:16px }
+.cardButton { position:relative;display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;cursor:pointer;border-radius:24px;overflow:hidden;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 2px,transparent 2px 14px);transition:border-radius .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1) }
+.cardButton:hover { border-radius:220px 220px 24px 24px;transform:translateY(-6px) }
+.photo { position:absolute;inset:0;background-size:cover;background-position:center }
+.no { position:absolute;top:16px;right:20px;font-family:var(--aom-font-display);font-style:italic;font-size:20px }
+.label { position:absolute;left:18px;bottom:16px;font-family:var(--aom-font-mono);font-size:10px;color:rgba(48,43,40,.75) }
+.cardHead { display:flex;justify-content:space-between;align-items:baseline;gap:12px }
+.name { margin:0;font-family:var(--aom-font-display);font-weight:500;font-size:clamp(26px,2.2vw,32px);line-height:1.05 }
+.price { font-size:15px;font-weight:500 }
+.desc { margin:-6px 0 0;font-size:14.5px;line-height:1.55;text-wrap:pretty }
+.primaryBtn { align-self:flex-start;height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--aom-matcha);color:var(--aom-cream);cursor:pointer;font-size:13.5px;font-weight:500;transition:background .25s,transform .25s }
+.primaryBtn:hover { background:var(--aom-matcha-deep);transform:translateY(-1px) }
+
+@media (min-width: 820px) {
+  .card:nth-child(2) { margin-top:72px }
+  .card:nth-child(3) { margin-top:24px }
+  .card:nth-child(4) { margin-top:112px }
+}

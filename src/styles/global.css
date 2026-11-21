@@ -1,0 +1,60 @@
+@import './tokens.css';
+@import './animations.css';
+
+html,
+body {
+  margin: 0;
+  background: var(--aom-cream);
+  color: var(--aom-ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+* {
+  box-sizing: border-box;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: var(--aom-matcha);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--aom-leaf);
+}
+:focus-visible {
+  outline: 2px solid var(--aom-matcha);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--aom-pink);
+  color: var(--aom-ink);
+}
+input::placeholder,
+textarea::placeholder {
+  color: rgba(48, 43, 40, 0.5);
+}
+
+/* App shell (was the root <div> of the design) */
+.aom-app {
+  font-family: var(--aom-font-body);
+  color: var(--aom-ink);
+  background: var(--aom-cream);
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Hide scrollbars on horizontal carousels/toolbars, as in the design */
+.aom-noscrollbar::-webkit-scrollbar {
+  display: none;
+}

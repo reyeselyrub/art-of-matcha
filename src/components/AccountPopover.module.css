@@ -1,0 +1,7 @@
+.panel { position:fixed;top:80px;right:clamp(16px,4vw,56px);z-index:120;width:320px;background:var(--aom-cream);border:1px solid rgba(48,43,40,.14);border-radius:24px;padding:24px;box-shadow:0 18px 40px -24px rgba(48,43,40,.35);display:flex;flex-direction:column;gap:12px;animation:aomUp .3s ease both }
+.title { margin:0;font-family:var(--aom-font-display);font-size:26px;line-height:1.1 }
+.text { margin:0;font-size:14px;line-height:1.55 }
+.action { align-self:flex-start;height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--aom-matcha);color:var(--aom-cream);cursor:pointer;font-size:14px;font-weight:500 }
+
+/* keyframes from the approved design (scoped to this module) */
+@keyframes aomUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }

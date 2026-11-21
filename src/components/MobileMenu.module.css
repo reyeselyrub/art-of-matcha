@@ -1,0 +1,12 @@
+.menu { position:fixed;inset:0;z-index:180;background:var(--aom-pink);padding:20px 20px 32px;display:flex;flex-direction:column;animation:aomUp .35s ease both }
+.head { display:flex;justify-content:space-between;align-items:center;height:52px }
+.brand { display:flex;align-items:baseline;gap:7px }
+.artOf { font-size:10.5px;letter-spacing:.34em;font-weight:600 }
+.matcha { font-family:var(--aom-font-display);font-style:italic;font-size:30px;font-weight:500;color:var(--aom-matcha) }
+.close { width:44px;height:44px;border-radius:50%;border:0;background:var(--aom-cream);cursor:pointer;display:grid;place-items:center }
+.list { list-style:none;margin:auto 0;padding:0;display:flex;flex-direction:column;gap:6px }
+.link { background:none;border:0;padding:6px 0;cursor:pointer;font-family:var(--aom-font-display);font-size:clamp(48px,13vw,72px);line-height:1;font-weight:500;letter-spacing:-.02em;text-align:left }
+.tagline { margin:0;font-family:var(--aom-font-script);font-size:28px;color:var(--aom-matcha) }
+
+/* keyframes from the approved design (scoped to this module) */
+@keyframes aomUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }

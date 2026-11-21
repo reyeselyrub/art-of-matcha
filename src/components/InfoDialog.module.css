@@ -1,0 +1,5 @@
+.backdrop { position:fixed;inset:0;z-index:190;background:rgba(48,43,40,.4) }
+.dialog { position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:195;width:min(520px,calc(100vw - 32px));background:var(--aom-cream);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:14px }
+.title { margin:0;font-family:var(--aom-font-display);font-weight:500;font-size:40px }
+.text { margin:0;font-size:15px;line-height:1.6 }
+.close { align-self:flex-start;height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--aom-ink);background:transparent;cursor:pointer;font-size:14px;font-weight:500 }

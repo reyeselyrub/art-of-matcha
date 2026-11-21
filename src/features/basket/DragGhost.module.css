@@ -1,0 +1,6 @@
+.ghost { position:fixed;left:0;top:0;width:96px;height:96px;z-index:400;pointer-events:none;will-change:transform }
+.shadow { position:absolute;left:20%;right:20%;bottom:-8%;height:12%;border-radius:50%;background:rgba(48,43,40,.3);filter:blur(4px) }
+.art { position:absolute;inset:0;display:block;animation:aomLift .25s cubic-bezier(.34,1.56,.64,1) both }
+
+/* keyframes from the approved design (scoped to this module) */
+@keyframes aomLift { from { transform: scale(.7) } to { transform: scale(1.08) rotate(-4deg) } }

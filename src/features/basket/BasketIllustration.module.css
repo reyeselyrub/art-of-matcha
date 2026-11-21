@@ -1,0 +1,26 @@
+/* Illustrated picnic basket — shared by the expanded basket ("big") and the menu dock ("dock").
+   Values from the approved design; the dock is a half-scale variant. */
+
+.shadow { position:absolute;left:8%;right:8%;bottom:-3%;height:14%;border-radius:50%;background:rgba(48,43,40,.2);filter:blur(12px) }
+.handle { position:absolute;left:23%;right:23%;top:4%;height:58%;border:14px solid #DFA1A8;border-bottom:0;border-radius:999px 999px 0 0;transform-origin:50% 100%;box-shadow:inset 0 4px 0 rgba(255,249,241,.55);animation:aomHandle .9s cubic-bezier(.34,1.56,.64,1) both }
+.opening { position:absolute;left:6%;right:6%;top:40%;height:22%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#C78890,#D9A0A7 72%) }
+.layer { position:absolute;left:10%;right:10%;top:6%;height:62%;z-index:1 }
+.front { position:absolute;left:5%;right:5%;top:52%;bottom:3%;z-index:2;pointer-events:none;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);background-color:var(--aom-pink);background-image:linear-gradient(rgba(48,43,40,0) 50%,rgba(150,80,90,.18)),repeating-linear-gradient(60deg,rgba(255,249,241,.24) 0 2px,transparent 2px 12px),repeating-linear-gradient(-60deg,rgba(150,80,90,.12) 0 2px,transparent 2px 12px) }
+.gingham { position:absolute;left:0;right:0;top:24%;height:28%;background-color:var(--aom-cream);background-image:linear-gradient(90deg,rgba(232,183,188,.85) 50%,transparent 50%),linear-gradient(rgba(232,183,188,.85) 50%,transparent 50%);background-size:20px 20px;box-shadow:inset 0 1px 0 rgba(48,43,40,.08),inset 0 -1px 0 rgba(48,43,40,.08) }
+.rim { position:absolute;left:3%;right:3%;top:48.5%;height:7.5%;z-index:2;pointer-events:none;border-radius:999px;background:repeating-linear-gradient(115deg,var(--aom-cream) 0 9px,var(--aom-blush) 9px 18px);box-shadow:0 2px 0 rgba(150,80,90,.18) }
+
+/* dock (small) variant */
+.dock .shadow { filter:blur(6px) }
+.dock .handle { border-width:7px;box-shadow:inset 0 2px 0 rgba(255,249,241,.55);animation:none }
+.dock .front { background-image:linear-gradient(rgba(48,43,40,0) 50%,rgba(150,80,90,.18)),repeating-linear-gradient(60deg,rgba(255,249,241,.24) 0 2px,transparent 2px 7px),repeating-linear-gradient(-60deg,rgba(150,80,90,.12) 0 2px,transparent 2px 7px) }
+.dock .gingham { background-size:10px 10px }
+.dock .rim { background:repeating-linear-gradient(115deg,var(--aom-cream) 0 5px,var(--aom-blush) 5px 10px) }
+
+/* miniature item */
+.mini { position:absolute;aspect-ratio:1;transform-origin:50% 100%;padding:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none }
+.miniShadow { position:absolute;left:20%;right:20%;bottom:-5%;height:10%;border-radius:50%;background:rgba(48,43,40,.32);filter:blur(3px);opacity:0;transition:opacity .2s }
+.miniArt { position:absolute;inset:0;display:block;transition:transform .5s cubic-bezier(.34,1.56,.64,1),filter .3s;animation:aomPop .55s cubic-bezier(.34,1.56,.64,1) backwards }
+
+/* keyframes from the approved design (scoped to this module) */
+@keyframes aomHandle { 0% { transform: rotate(-12deg) } 55% { transform: rotate(5deg) } 100% { transform: none } }
+@keyframes aomPop { from { opacity: 0; transform: translateY(-70%) scale(.4) } }

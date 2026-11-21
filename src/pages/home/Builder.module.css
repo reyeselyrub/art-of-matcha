@@ -1,0 +1,21 @@
+.build { background:var(--aom-sage);padding:clamp(88px,10vw,150px) 0 }
+.inner { max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px) }
+.head { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 64px;margin-bottom:clamp(40px,5vw,72px) }
+.title { margin:0;flex:1 1 520px;font-family:var(--aom-font-display);font-weight:500;font-size:clamp(52px,7.4vw,128px);line-height:.9;letter-spacing:-.025em }
+.accent { font-weight:400;color:var(--aom-matcha) }
+.lede { margin:0;flex:0 1 380px;font-size:17px;line-height:1.6;text-wrap:pretty }
+.grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(32px,5vw,80px);align-items:start }
+.previewCard { position:sticky;top:96px;background:var(--aom-cream);border-radius:32px;padding:clamp(28px,3.5vw,48px);display:flex;flex-direction:column;align-items:center;gap:24px }
+.previewNote { margin:0;font-family:var(--aom-font-mono);font-size:10.5px;letter-spacing:.05em;color:rgba(48,43,40,.7) }
+.summary { width:100%;border-top:1px solid rgba(48,43,40,.14);padding-top:22px;display:flex;flex-direction:column;gap:8px }
+.summaryName { margin:0;font-family:var(--aom-font-display);font-size:30px;line-height:1.05 }
+.summaryOpts { margin:0;font-size:14px;line-height:1.5;color:rgba(48,43,40,.8) }
+.summaryFoot { display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:12px }
+.total { font-family:var(--aom-font-display);font-size:52px;line-height:.9;font-weight:500 }
+.primaryBtn { height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--aom-matcha);color:var(--aom-cream);cursor:pointer;font-size:15px;font-weight:500;transition:background .25s }
+.primaryBtn:hover { background:var(--aom-matcha-deep) }
+.controls { display:flex;flex-direction:column;gap:36px }
+.group { border:0;padding:0;margin:0 }
+.legend { padding:0;margin-bottom:14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600 }
+.chips { display:flex;flex-wrap:wrap;gap:8px }
+.chip { height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font-size:14px;transition:all .25s }

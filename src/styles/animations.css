@@ -1,0 +1,11 @@
+/*
+ * Motion rules shared by the whole app.
+ * The design's keyframes (aomUp, aomPop, aomLift, aomHandle, aomScroll, aomSpin) live inside
+ * the CSS module that uses them, because CSS Modules rename animation names per module.
+ */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

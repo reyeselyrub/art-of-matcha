@@ -1,0 +1,6 @@
+.region { position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:130;pointer-events:none }
+.toast { pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 22px;border-radius:999px;background:var(--aom-ink);color:var(--aom-cream);font-size:14px;white-space:nowrap;box-shadow:0 14px 30px -18px rgba(48,43,40,.6);animation:aomUp .35s ease both }
+.action { height:38px;padding:0 16px;border-radius:999px;border:0;background:var(--aom-pink);color:var(--aom-ink);cursor:pointer;font-size:13px;font-weight:600 }
+
+/* keyframes from the approved design (scoped to this module) */
+@keyframes aomUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }

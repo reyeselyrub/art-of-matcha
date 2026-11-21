@@ -1,6 +1,12 @@
 # Art of Matcha — React Migration & Commerce Development Plan
 
-Source of truth: `Art of Matcha v2.dc.html` (git tag `design-baseline`).
+Source of truth: `design/Art of Matcha v2.dc.html` (git tag `design-baseline`).
+> **Status (2026-11-20): Phases 0–7 implemented.** See README.md. Decisions from review:
+> v2 only · TypeScript · grain offset fixed · "Customize" opens the product page (home builder kept separately) ·
+> drop-in asset folders with automatic placeholders · hero frame sequence auto-enabled when frames exist.
+> Dependency choice: to keep the app lean and verifiable offline, routing, the cart store and hero scrubbing are
+> small in-house modules (no React Router / Zustand / GSAP). Runtime dependencies: React only.
+
 Goal: a responsive, maintainable React app that looks and moves exactly like the approved design, with a genuinely working basket, customization, persistent cart and a **simulated** checkout. No real payments.
 
 ---
@@ -148,3 +154,21 @@ src/
 4. Product "Customize" buttons currently scroll to the home builder — keep, or open the product page?
 5. Do you have product photography / hero frame sequence yet?
 6. Hosting target (Vercel, Netlify, other)?
+
+---
+
+## 6. Implementation notes (what was built)
+
+- **Fidelity check:** every page and section was screenshotted at 390 / 834 / 1440 px next to the original export
+  (rendered locally) — 0.00% pixel difference. Interactive states (open basket, inspect, dock, toast, checkout)
+  differ only where behaviour was intentionally improved.
+- **Found in the original:** the film grain never rendered (the design runtime cut its `data:` URL at the `;`).
+  It now renders at the design's 9% — adjustable via `grainOpacity` in `src/config/site.ts`.
+  The checkout quantity badge (`×2`) wrapped onto two lines for the same runtime reason; it's now one line.
+- **New behaviour:** URLs + Back button, edit basket items, per-line limit (20), cross-tab sync, prices always
+  from the catalogue, cents-based money, pickup times from café hours, order confirmation survives refresh,
+  focus traps in dialogs, focus on first invalid checkout field.
+- **Tests:** 31 unit tests (pricing, cart, migration, pickup, routes, validation) + a 30-step browser run
+  (drag to dock, move minis, keyboard nudge, customize, edit, reload, checkout, refresh, back, 404).
+- **Next:** real product photography and hero frames (drop-in), then a real `OrderService` backed by a hosted
+  payment page when payments are wanted.

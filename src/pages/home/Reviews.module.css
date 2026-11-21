@@ -1,0 +1,14 @@
+.reviews { background:var(--aom-pink);padding:clamp(88px,10vw,150px) 0 }
+.inner { max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(28px,3vw,44px) }
+.title { margin:0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;font-weight:600 }
+.figure { margin:0;min-height:clamp(220px,22vw,300px);display:flex;flex-direction:column;justify-content:center;gap:26px }
+.quote { margin:0;font-family:var(--aom-font-display);font-style:italic;font-weight:400;font-size:clamp(36px,5.2vw,80px);line-height:1.04;letter-spacing:-.015em;text-wrap:balance;animation:aomUp .6s ease both }
+.caption { font-size:13px;letter-spacing:.06em }
+.controls { display:flex;align-items:center;gap:18px }
+.arrow { width:48px;height:48px;border-radius:50%;border:1px solid var(--aom-ink);background:transparent;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s }
+.arrow:hover { background:var(--aom-ink);color:var(--aom-pink) }
+.count { font-size:13px;letter-spacing:.14em;min-width:64px }
+.disclaimer { margin:0;font-family:var(--aom-font-mono);font-size:11px;letter-spacing:.04em }
+
+/* keyframes from the approved design (scoped to this module) */
+@keyframes aomUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }

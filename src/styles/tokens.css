@@ -1,0 +1,23 @@
+/*
+ * Design tokens — extracted verbatim from the approved Art of Matcha v2 design.
+ * Change a value here and it updates everywhere.
+ */
+:root {
+  /* palette */
+  --aom-cream: #FFF9F1;       /* page background */
+  --aom-ink: #302B28;         /* text */
+  --aom-matcha: #34472C;      /* primary green */
+  --aom-matcha-deep: #263521; /* primary hover */
+  --aom-leaf: #718C45;        /* accent green */
+  --aom-pink: #E8B7BC;        /* strawberry pink */
+  --aom-blush: #F5DDDE;       /* soft pink panels */
+  --aom-sage: #DDE5C9;        /* soft green panels */
+  --aom-sage-pale: #EEF2E2;   /* "included" option */
+  --aom-error: #A3434F;
+
+  /* type */
+  --aom-font-display: 'Cormorant Garamond', Georgia, serif;
+  --aom-font-body: 'DM Sans', system-ui, sans-serif;
+  --aom-font-script: 'Caveat', cursive;
+  --aom-font-mono: ui-monospace, Menlo, monospace;
+}
