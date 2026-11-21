@@ -1,22 +1,30 @@
 import { useEffect, type RefObject } from 'react';
+import { SITE } from '../../config/site';
 import { patchUi, uiStore } from '../../store/ui';
-import { applyHero, clamp01, type HeroEls } from './heroTimeline';
-import { createFrameSequence, type FrameSequence } from './frameSequence';
+import { applyHero, clamp01, frameAt, type HeroEls } from './heroTimeline';
+import { chooseFrames, createFrameSequence, type FrameSequence } from './frameSequence';
 
 /**
- * Drives the hero from scroll position.
- * - Progress follows the scroll with a short smoothing lag (like GSAP's `scrub: 0.6`).
- * - With `frames`, an image sequence is scrubbed on the canvas; otherwise the CSS cup animates.
+ * Drives the hero from scroll position — forwards when scrolling down, backwards when scrolling up.
+ * - Progress follows the scroll with a short smoothing lag (like GSAP's `scrub: 0.6`), so the
+ *   animation glides instead of stepping, in both directions.
+ * - With frames, the image sequence is scrubbed on the canvas; otherwise the CSS cup animates.
  * - With reduced motion, the finished state is shown immediately.
  * Also toggles the solid header once the hero has scrolled past.
  */
 const SMOOTHING = 0.18; // seconds (time constant) — ~95% caught up after 0.55s
 
+export interface HeroFrameSets {
+  full: readonly string[];
+  small: readonly string[];
+}
+
 export function useHeroScroll(
   sectionRef: RefObject<HTMLElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  frames: readonly string[],
+  frameSets: HeroFrameSets,
   reduced: boolean,
+  isPhone: boolean,
   /** re-run setup when the hero's markup changes (e.g. stage list shown/hidden) */
   layoutKey: unknown,
 ) {
@@ -31,13 +39,24 @@ export function useHeroScroll(
     const stages = el.querySelectorAll<HTMLElement>('[data-stage]');
 
     let seq: FrameSequence | null = null;
-    if (frames.length && canvasRef.current) {
+    const canvas = canvasRef.current;
+    if (frameSets.full.length && canvas) {
+      const urls = chooseFrames(frameSets.full, frameSets.small, canvas.clientWidth, isPhone);
       const loader = H.loader?.[0];
-      seq = createFrameSequence(frames, canvasRef.current, (pct) => {
-        if (loader) loader.textContent = pct < 100 ? `Loading frames · ${pct}%` : '';
+      seq = createFrameSequence(urls, canvas, {
+        concurrency: urls === frameSets.full ? 4 : 6,
+        onReady: (pct) => {
+          if (loader) loader.textContent = pct < 100 ? `Loading · ${pct}%` : '';
+        },
       });
     }
-    const draw = seq ? (p: number) => seq!.draw(p) : undefined;
+    const draw = seq ? (p: number) => seq!.draw(frameAt(p, SITE.heroFrameTimeline)) : undefined;
+    // keep loading frames only while the hero is on (or near) the screen
+    const io =
+      seq && 'IntersectionObserver' in window
+        ? new IntersectionObserver(([e]) => seq!.setActive(e.isIntersecting), { rootMargin: '50% 0px' })
+        : null;
+    io?.observe(el);
 
     const target = () => {
       const r = el.getBoundingClientRect();
@@ -55,6 +74,7 @@ export function useHeroScroll(
       window.addEventListener('scroll', onScroll, { passive: true });
       return () => {
         window.removeEventListener('scroll', onScroll);
+        io?.disconnect();
         seq?.dispose();
       };
     }
@@ -85,7 +105,8 @@ export function useHeroScroll(
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      io?.disconnect();
       seq?.dispose();
     };
-  }, [sectionRef, canvasRef, frames, reduced, layoutKey]);
+  }, [sectionRef, canvasRef, frameSets, reduced, isPhone, layoutKey]);
 }

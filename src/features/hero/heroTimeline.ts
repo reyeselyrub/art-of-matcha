@@ -16,6 +16,18 @@ export const bump = (a: number, b: number, x: number) => (x <= a || x >= b ? 0 :
 /** Stage index 0–5: empty cup, milk, ice, matcha, foam, obsession. */
 export const stageAt = (p: number) => (p < 0.12 ? 0 : p < 0.3 ? 1 : p < 0.45 ? 2 : p < 0.65 ? 3 : p < 0.84 ? 4 : 5);
 
+/** Piecewise-linear map from scroll progress to sequence position, using [p, t] key pairs. */
+export function frameAt(p: number, keys: ReadonlyArray<readonly [number, number]>): number {
+  if (keys.length < 2) return clamp01(p);
+  const x = clamp01(p);
+  for (let i = 1; i < keys.length; i++) {
+    const [p0, t0] = keys[i - 1];
+    const [p1, t1] = keys[i];
+    if (x <= p1) return p1 === p0 ? t1 : t0 + ((x - p0) / (p1 - p0)) * (t1 - t0);
+  }
+  return keys[keys.length - 1][1];
+}
+
 /** Elements of the hero, looked up by their data-h attribute. */
 export type HeroEls = Partial<Record<string, HTMLElement[]>>;
 
@@ -61,11 +73,12 @@ export function applyHero(H: HeroEls, stages: ArrayLike<HTMLElement>, p: number,
     }
     set('stream', { bottom: level + '%', background: col, width: w, opacity: String(op) });
     set('cup', { transform: `scale(${1 + 0.05 * fin})` });
-    const cap = one('cap');
-    if (cap) {
-      if (HERO_CAPTIONS[stage]) cap.textContent = HERO_CAPTIONS[stage];
-      cap.style.opacity = stage > 0 && stage < 5 ? '1' : '0';
-    }
+  }
+  // handwritten stage caption (beside the CSS cup, or under the frame sequence)
+  const cap = one('cap');
+  if (cap) {
+    if (HERO_CAPTIONS[stage]) cap.textContent = HERO_CAPTIONS[stage];
+    cap.style.opacity = stage > 0 && stage < 5 ? '1' : '0';
   }
   set('t1', { opacity: String(t1), transform: `translateY(${(-28 * (1 - t1)).toFixed(1)}px)`, pointerEvents: t1 > 0.5 ? 'auto' : 'none' });
   set('t6', { opacity: String(fin), transform: `translateY(${(28 * (1 - fin)).toFixed(1)}px)`, pointerEvents: fin > 0.5 ? 'auto' : 'none' });

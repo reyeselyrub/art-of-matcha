@@ -1,5 +1,5 @@
-import { useMemo, useRef } from 'react';
-import { assets } from '../../assets';
+import { useRef } from 'react';
+import { assets, bgImage } from '../../assets';
 import { SITE } from '../../config/site';
 import { HERO_STAGES } from '../../data/content';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -9,7 +9,9 @@ import { paths } from '../../router/routes';
 import s from './Hero.module.css';
 import { useHeroScroll } from './useHeroScroll';
 
-const MOBILE_FRAME_LIMIT = 120;
+/** Frame sets are fixed at build time; one stable object keeps the scroll hook from re-initialising. */
+const FRAME_SETS = { full: assets.heroFrames, small: assets.heroFramesSmall };
+const POSTER = assets.heroFramesSmall[0] ?? assets.heroFrames[0];
 
 /**
  * "Build a Strawberry Cloud Matcha as you scroll".
@@ -22,15 +24,10 @@ export function Hero() {
   const reduced = useReducedMotion();
   const mob = width < SITE.mobileBreakpoint;
   const showStages = !mob && width >= SITE.heroStagesMinWidth;
-  // Phones get every second frame of long sequences: half the download and memory, still smooth.
-  const frames = useMemo(() => {
-    const all = assets.heroFrames;
-    return mob && all.length > MOBILE_FRAME_LIMIT ? all.filter((_, i) => i % 2 === 0 || i === all.length - 1) : all;
-  }, [mob]);
-  const usesSequence = frames.length > 0;
+  const usesSequence = FRAME_SETS.full.length > 0;
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  useHeroScroll(sectionRef, canvasRef, frames, reduced, showStages);
+  useHeroScroll(sectionRef, canvasRef, FRAME_SETS, reduced, mob, showStages);
 
   const height = reduced ? '100vh' : `${Math.round(SITE.heroScrollLength * (mob ? 0.75 : 1))}vh`;
 
@@ -54,10 +51,14 @@ export function Hero() {
 
           <div className={s.visual}>
             {usesSequence ? (
-              <div className={s.sequence}>
-                <canvas className={s.canvas} ref={canvasRef} aria-label="Strawberry Cloud Matcha being prepared" role="img" />
-                <p className={s.loader} data-h="loader">Loading frames…</p>
-              </div>
+              <>
+                {/* first frame as a poster underneath, so the cup is there before the canvas paints */}
+                <div className={s.sequence} style={{ backgroundImage: bgImage(POSTER) }}>
+                  <canvas className={s.canvas} ref={canvasRef} aria-label="Strawberry Cloud Matcha being prepared" role="img" />
+                  <p className={s.loader} data-h="loader" aria-hidden="true" />
+                </div>
+                <p className={s.seqCap} data-h="cap" aria-hidden="true" />
+              </>
             ) : (
               <>
                 <div className={s.cup} data-h="cup">

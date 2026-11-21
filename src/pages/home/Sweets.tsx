@@ -21,7 +21,7 @@ export function Sweets() {
         </div>
         <div className={s.grid}>
           {productsIn('sweets').map((p, i) => {
-            const photo = assets.productPhoto(p.id);
+            const photo = assets.productPhoto(p.id, 'card');
             return (
               <article key={p.id} className={s.card}>
                 <button className={s.cardButton} onClick={() => navigate(paths.product(p.id))} aria-label={`View ${p.name}`} style={{ backgroundColor: p.tint }}>

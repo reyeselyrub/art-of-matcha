@@ -63,7 +63,7 @@ export function MenuPage({ category }: { category: CategoryId | 'all' }) {
 
 function MenuCard({ product: p }: { product: Product }) {
   const navigate = useNavigate();
-  const photo = assets.productPhoto(p.id);
+  const photo = assets.productPhoto(p.id, 'card');
   const open = () => {
     if (!wasDragging()) navigate(paths.product(p.id));
   };
@@ -78,7 +78,7 @@ function MenuCard({ product: p }: { product: Product }) {
           aria-label={`View ${p.name}`}
           style={{ backgroundColor: p.tint }}
         >
-          <span className={s.photo} aria-hidden="true" style={{ backgroundImage: bgImage(photo) }} />
+          <span className={s.photo} aria-hidden="true" style={{ backgroundImage: bgImage(photo), backgroundPosition: assets.productPosition(p.id) }} />
           {p.badge && <span className={s.badge}>{p.badge}</span>}
           {!photo && <span className={s.imgLabel}>{isDrink(p) ? 'product shot' : 'pastry shot'} · {p.name.toLowerCase()}</span>}
         </button>

@@ -128,13 +128,13 @@ function SearchPanel() {
           <p className={search.heading}>{heading}</p>
           <ul className={search.list}>
             {results.map((r) => {
-              const photo = assets.productPhoto(r.id);
+              const photo = assets.productPhoto(r.id, 'card');
               return (
                 <li key={r.id}>
                   <button className={search.result} onClick={() => navigate(paths.product(r.id))}>
                     <span
                       className={`${search.thumb} ${photo ? search.thumbPhoto : ''}`}
-                      style={{ backgroundColor: r.tint, ...(photo ? { backgroundImage: bgImage(photo) } : null) }}
+                      style={{ backgroundColor: r.tint, ...(photo ? { backgroundImage: bgImage(photo), backgroundPosition: assets.productPosition(r.id) } : null) }}
                     />
                     <span className={search.text}>
                       <span className={search.name}>{r.name}</span>

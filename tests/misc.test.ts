@@ -71,3 +71,32 @@ describe('basket illustrations', () => {
     expect(minis.every((m) => m.x >= 0 && m.x <= 1 && m.y >= 0 && m.y <= 1)).toBe(true);
   });
 });
+
+import { frameAt } from '../src/features/hero/heroTimeline';
+import { SITE } from '../src/config/site';
+
+describe('hero frame timeline', () => {
+  const keys = SITE.heroFrameTimeline;
+  it('starts at the first frame and ends at the last', () => {
+    expect(frameAt(0, keys)).toBe(0);
+    expect(frameAt(1, keys)).toBe(1);
+    expect(frameAt(-0.5, keys)).toBe(0);
+    expect(frameAt(2, keys)).toBe(1);
+  });
+  it('lines the stages up with the video (235 frames)', () => {
+    const frame = (p: number) => Math.round(frameAt(p, keys) * 234) + 1;
+    expect(frame(0.3)).toBe(40); // ice begins
+    expect(frame(0.45)).toBe(78); // matcha begins
+    expect(frame(0.65)).toBe(125); // foam begins
+  });
+  it('never goes backwards while scrolling forwards', () => {
+    let prev = -1;
+    let monotonic = true;
+    for (let p = 0; p <= 1.0001; p += 0.01) {
+      const t = frameAt(p, keys);
+      if (t < prev) monotonic = false;
+      prev = t;
+    }
+    expect(monotonic).toBe(true);
+  });
+});

@@ -92,18 +92,25 @@ function checkPhoto(file, label, { minW = 1000, ratio = 4 / 5, maxKB = 500 } = {
 
 function checkFolder(dir, names, title) {
   console.log('\n' + c.b(title));
-  const files = list(A(dir));
+  const files = list(A(dir)).filter((f) => f !== 'focus.json');
   const used = new Set();
+  // smaller ".card" copies made by `npm run photos` belong to their product
+  for (const f of files) if (stem(f).endsWith('.card') && names[stem(f).slice(0, -5)]) used.add(f);
   for (const [id, label] of Object.entries(names)) {
     const matches = files.filter((f) => stem(f) === id && IMG.has(path.extname(f).toLowerCase()));
+    const card = files.find((f) => stem(f) === id + '.card');
     if (matches.length > 1) err(`Several files for "${id}": ${matches.join(', ')} — keep one.`);
     if (matches[0]) {
       used.add(matches[0]);
-      checkPhoto(A(dir, matches[0]), label);
+      checkPhoto(A(dir, matches[0]), label + (card ? ' (+ card)' : ''));
     } else console.log(`  ${c.d('· ' + label.padEnd(26) + ' placeholder  (add ' + dir + '/' + id + '.webp)')}`);
   }
   for (const f of files) {
     if (used.has(f) || files.filter((x) => stem(x) === stem(f)).length > 1) continue;
+    if (stem(f).endsWith('.card')) {
+      err(`${dir}/${f}: card copy without a main photo — add ${stem(f).slice(0, -5)}.webp or run "npm run photos".`);
+      continue;
+    }
     if (!IMG.has(path.extname(f).toLowerCase())) err(`${dir}/${f}: unsupported format — use .jpg, .png, .webp or .avif.`);
     else {
       const [best] = Object.keys(names).map((id) => [id, distance(stem(f), id)]).sort((a, b) => a[1] - b[1]);
@@ -111,7 +118,7 @@ function checkFolder(dir, names, title) {
       err(`${dir}/${f} doesn't match any slot and will be ignored.${guess ? ` Did you mean "${guess}${path.extname(f)}"?` : ''}`);
     }
   }
-  return used.size;
+  return [...used].filter((f) => !stem(f).endsWith('.card')).length;
 }
 
 function checkFrames() {
@@ -147,10 +154,17 @@ function checkFrames() {
   if (sizes.size > 1) warn('Frames have different dimensions — the cup will jump in size. Export them all at the same size.');
   const [w] = [...sizes.keys()][0]?.split('×').map(Number) ?? [];
   if (w && w < 900) warn(`Frames are ${w}px wide — 1000–1200px keeps them crisp on retina screens.`);
-  if (w && w > 1600) warn(`Frames are ${w}px wide — 1200px is plenty and loads much faster.`);
+  if (w && w > 1600 && !small.length) warn(`Frames are ${w}px wide — 1200px is plenty and loads much faster.`);
   if (frames.length < 60) warn(`Only ${frames.length} frames — 120–180 gives a smooth scroll over the 600vh hero.`);
+  const small = list(A('hero', 'frames-sm')).filter((f) => IMG.has(path.extname(f).toLowerCase()));
+  if (small.length) {
+    const smb = small.reduce((a, f) => a + fs.statSync(A('hero', 'frames-sm', f)).size, 0);
+    const s0 = imageSize(A('hero', 'frames-sm', small[0]));
+    console.log(`  ${c.g('✓')} phone set: ${small.length} frames · ${s0 ? s0.w + '×' + s0.h : ''} · ${(smb / 1048576).toFixed(1)} MB`);
+    if (small.length !== frames.length) err(`hero/frames-sm has ${small.length} frames but hero/frames has ${frames.length} — run "npm run photos" again so they match (otherwise only the full set is used).`);
+  }
   if (frames.length > 300) warn(`${frames.length} frames is a lot to download — 120–180 is usually enough.`);
-  if (total > 25 * 1048576) warn(`${mb} MB of frames — aim for under ~15 MB (WebP quality 75–80, 1200px).`);
+  if (total > 25 * 1048576 && !small.length) warn(`${mb} MB of frames — aim for under ~15 MB (WebP quality 75–80, 1200px).`);
   return frames.length;
 }
 

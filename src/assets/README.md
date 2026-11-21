@@ -6,11 +6,16 @@ little caption) is shown instead.
 
 ```
 src/assets/
-├── products/        menu + product-page photography (realistic photos)
+├── products/        <id>.webp (product page) + <id>.card.webp (cards/menu/search) + focus.json
 ├── locations/       café photography
 ├── story/           "Our Story" collage
-└── hero/frames/     scroll-controlled hero animation (image sequence)
+└── hero/
+    ├── frames/      scroll-controlled hero animation, full resolution
+    └── frames-sm/   the same frames at 540px for phones (optional, made by `npm run photos`)
 ```
+
+**Current status:** all 11 product photos and the 235-frame Google Flow hero animation are in place.
+To update any of them, replace the originals in `photos-raw/` and run `npm run photos`.
 
 After adding or renaming files, restart `npm run dev` (or rebuild) so they're picked up.
 
@@ -19,11 +24,19 @@ names, duplicates, unsupported formats, photos that are too small, too heavy or 
 in the hero frame sequence.
 
 **Easiest way to add photos:** put your originals (any size, JPG/PNG/HEIC…) in `photos-raw/products/`,
-`photos-raw/locations/` or `photos-raw/story/`, named after the product (`Strawberry Cloud Matcha.jpg` or
-`strawberry-cloud.jpg` both work), then run `npm run photos`. It crops each one to 4:5, resizes it to
-1200 × 1500 and saves an optimised WebP with the right name. Add `--smart` to crop around the most
-interesting area instead of the centre. One-time setup: `npm install --save-dev sharp`.
-`photos-raw/` is git-ignored, so your full-size originals stay on your computer.
+`photos-raw/locations/`, `photos-raw/story/` or `photos-raw/frames/`, named after the product
+(`Strawberry Cloud Matcha.jpg`, `strawberry-cloud.jpg` and `Strawberry_Cloud_Matcha_90c528ba_2K.jpg` all
+work), then run `npm run photos`. For each product it:
+
+- finds the drink or pastry in the photo and crops a 4:5 portrait around it
+- saves `<id>.webp` (up to 1440×1800, for the product page) and `<id>.card.webp` (up to 960×1200, for
+  cards, menu and search). It never upscales.
+- records in `focus.json` where the subject sits, so the square menu crops keep it in frame
+
+For hero frames it sorts them numerically, crops the centre square, and writes the full-resolution set
+plus a 540px phone set. Unmatched or duplicate files are reported, never guessed.
+One-time setup: `npm install --save-dev sharp`. `photos-raw/` is git-ignored, so your originals stay on
+your computer.
 
 ## products/ — name each file after the product id
 
@@ -42,7 +55,7 @@ interesting area instead of the centre. One-time setup: `npm install --save-dev 
 | `pink-croissant.jpg` | Pink Cloud Croissant | 〃 |
 
 - Formats: `.jpg`, `.jpeg`, `.png`, `.webp` or `.avif`.
-- Recommended: **1200 × 1500 px (4:5 portrait)**, subject centred. Every slot crops with `cover`:
+- Recommended originals: **at least 1440 px wide, portrait**. Every slot crops with `cover`:
   4:5 (home carousel, product page), 3:4 (home Sweets, which trims about 3% off each side) and 1:1 (menu,
   which trims about 10% off top and bottom). Keep the drink or pastry inside the **middle 80% of the height**.
 - Shoot or edit on a soft, light background close to the card tints (blush pink, sage, cream) so photos sit
@@ -81,12 +94,14 @@ ending and the stage list (01 Empty cup → 06 Obsession) keep working exactly a
 2. That's it. Frames are sorted by number (`hero-0001`, `hero-0002`, … `hero-0144`).
 
 Tips:
-- **120–180 frames** is a good balance; the hero is 600 vh tall (450 vh on mobile).
-- A **square or near-square frame with a transparent or `#F5DDDE` background** blends in
-  seamlessly. The canvas is `clamp(260px, 38vw, 620px)` square and the image is fitted
-  inside it (`contain`).
-- Frames load coarse-to-fine (every 16th first), so scrubbing works almost immediately.
+- The hero area is a square, `clamp(260px, 38vw, 620px)`; landscape frames are centre-cropped to a square
+  by `npm run photos`. Its edges are feathered into the blush background, so the pours enter softly from the top.
+- **Which frame shows when:** `heroFrameTimeline` in `src/config/site.ts` lines the video up with the
+  stage list (milk → ice → matcha → foam → obsession). Adjust it if you swap in a different video.
+- **Loading:** frame 1 shows immediately as a poster; the rest load once the page is idle, coarse-to-fine
+  and nearest to the visitor's scroll position first, and pause while the hero is off-screen.
+  Screens that need ≤ 620 device pixels (phones, 1× laptops) or visitors with Data Saver use the 540px set.
 - To tune the scroll length, change `heroScrollLength` in `src/config/site.ts`.
-- On phones (under 820px) with more than 120 frames, every second frame is used automatically: half the
-  download and memory, still smooth.
+- On phones (under 820px) with more than 120 frames, every second frame is used automatically. Phones
+  download about 2.3 MB of hero frames instead of 10.7 MB.
 - Run `npm run check:assets` afterwards: it reports the frame count, size, total MB and any missing numbers.

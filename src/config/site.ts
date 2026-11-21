@@ -12,6 +12,21 @@ export const SITE = {
   mobileBreakpoint: 820,
   /** At or above this width the hero shows its stage list. */
   heroStagesMinWidth: 900,
+  /**
+   * How scroll progress maps onto the hero frame sequence, so the stage list
+   * (empty cup → milk → ice → matcha → foam → obsession) matches what's in the cup.
+   * Pairs of [scroll progress 0–1, position in the sequence 0–1]; values in between are interpolated.
+   * Tuned for the Google Flow animation (235 frames: milk 1–40, ice 40–78, matcha 78–125, foam 125–235).
+   */
+  heroFrameTimeline: [
+    [0, 0],
+    [0.12, 7 / 234],
+    [0.3, 39 / 234],
+    [0.45, 77 / 234],
+    [0.65, 124 / 234],
+    [0.84, 199 / 234],
+    [1, 1],
+  ] as ReadonlyArray<readonly [number, number]>,
   /** Maximum quantity of a single basket line. */
   maxQtyPerLine: 20,
 } as const;
