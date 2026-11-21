@@ -2,6 +2,7 @@ import type { DrinkProduct } from '../../data/catalog';
 import type { DrinkConfig } from '../../domain/drinkConfig';
 import s from './CupPreview.module.css';
 import { cupLayers, type BottomLayer, type FoamLayer } from './cupLayers';
+import { SPARKLE_TONES, sparklePath, sparklesFor } from './sweetSparkles';
 
 /**
  * Hand-drawn style illustration of the drink being built: thin soft outline, flat pastel fills.
@@ -149,6 +150,40 @@ function Bottom({ layer, from, to }: { layer: BottomLayer; from: number; to: num
   return <path className={s.layer} d={fillBelow(to, 6, seed)} fill={layer.color} />;
 }
 
+/**
+ * Sweetness as "sugar magic": tiny stars and glints twinkle around the rim, and sugar grains drift
+ * into the cup. Keyed by sweetness, so a change shows the new amount at once with a soft fade-in;
+ * the amounts and positions live in sweetSparkles.ts.
+ */
+function SweetSparkles({ sweet }: { sweet: DrinkConfig['sweet'] }) {
+  const sparkles = sparklesFor(sweet);
+  return (
+    <g key={sweet} className={s.sparkles} data-sweetness={sweet} data-count={sparkles.length} pointerEvents="none">
+      {sparkles.map((p, i) => {
+        const tone = SPARKLE_TONES[p.tone];
+        const style = { animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s` };
+        return (
+          <g key={i} transform={`translate(${p.x} ${p.y})`}>
+            {p.shape === 'dot' ? (
+              <circle className={`${s.sparkle} ${s.fall}`} style={style} r={p.size} fill={tone.fill} stroke={tone.stroke} strokeWidth={1} />
+            ) : (
+              <path
+                className={`${s.sparkle} ${s.twinkle}`}
+                style={style}
+                d={sparklePath(p.shape, p.size)}
+                fill={tone.fill}
+                stroke={tone.stroke}
+                strokeWidth={1}
+                strokeLinejoin="round"
+              />
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 export function CupPreview({ product, config }: { product: DrinkProduct; config: DrinkConfig }) {
   const L = cupLayers(product, config);
 
@@ -207,6 +242,7 @@ export function CupPreview({ product, config }: { product: DrinkProduct; config:
         <path d={outline} fill="none" stroke="#5E6B52" strokeOpacity={0.55} strokeWidth={2.2} strokeLinejoin="round" />
         <path d="M34 70 C38 150 44 240 52 330" fill="none" stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={4} strokeLinecap="round" />
         <rect x="5" y="20" width="290" height="16" rx="8" fill="#FFFDF8" stroke="#5E6B52" strokeOpacity={0.55} strokeWidth={2.2} />
+        <SweetSparkles sweet={config.sweet} />
       </svg>
     </div>
   );

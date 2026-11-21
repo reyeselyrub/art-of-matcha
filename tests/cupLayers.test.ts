@@ -76,3 +76,22 @@ describe('blueberry extras', () => {
     expect(optionsLabel(p, { ...defaultConfig(p), extras: { bfoam: true, bpuree: true } })).toBe('Whole Milk · + Blueberry Foam · + Blueberry Purée');
   });
 });
+
+import { SWEETNESS } from '../src/data/catalog';
+import { SPARKLE_COUNT, SPARKLES, sparklesFor } from '../src/features/customize/sweetSparkles';
+
+describe('sweetness sparkles', () => {
+  it('Unsweetened is clean; each level adds more sparkle', () => {
+    expect(sparklesFor('Unsweetened')).toHaveLength(0);
+    const counts = SWEETNESS.map((s) => sparklesFor(s).length);
+    expect(counts.every((c, i) => i === 0 || c > counts[i - 1])).toBe(true);
+  });
+  it('more sweetness only adds sparkles (the existing ones stay put)', () => {
+    const light = sparklesFor('Light');
+    const extra = sparklesFor('Extra Sweet');
+    expect(extra.slice(0, light.length)).toEqual([...light]);
+  });
+  it('has enough hand-placed sparkles for the sweetest level', () => {
+    expect(SPARKLES.length >= Math.max(...Object.values(SPARKLE_COUNT))).toBe(true);
+  });
+});
