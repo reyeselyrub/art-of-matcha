@@ -15,10 +15,14 @@ npm run build      # production build in dist/
 npm run preview    # serve the production build
 npm run check:assets   # which photos / hero frames are in place, and any naming mistakes
 npm run photos         # crop + optimise originals from photos-raw/ (needs: npm i -D sharp)
-npm run deploy         # build and deploy to Cloudflare
+npm run dev:api        # Cloudflare Worker + API locally on :8787 (reads .dev.vars)
+npm run square:check   # verify Square Sandbox credentials (with dev:api running)
+npm run deploy:dev     # build and deploy the development Worker (Square Sandbox)
+npm run deploy         # build and deploy production
 ```
 
 Requires Node 18.18+ (22 recommended; see `.nvmrc`). Step-by-step checks: [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
+Backend, Cloudflare and Square setup: [`SETUP.md`](SETUP.md) · design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## What's where
 
@@ -74,8 +78,8 @@ design/                  the approved Claude Design export (reference only)
 
 ### Adding real payments later
 
-Implement `OrderService` with a backend that creates a hosted payment session (e.g. Stripe Checkout) and
-redirects to it. The UI won't need to change. Never collect card details in this app.
+Implement `OrderService` against the Worker API (`worker/`), which will create a Square-hosted checkout
+and redirect to it (see `worker/services/`). The UI won't need to change. Never collect card details in this app.
 
 ## Photos & hero animation
 
@@ -92,16 +96,17 @@ Drop files into `src/assets/…` and they replace the placeholders automatically
 | `showGrain` / `grainOpacity` | `true` / `0.09` | film grain overlay (0.09 is the design's value) |
 | `maxQtyPerLine` | `20` | per-item quantity limit |
 
-## Deploying (Cloudflare Workers, static assets)
+## Deploying (Cloudflare Workers)
 
-The site is a static single-page app. `wrangler.jsonc` deploys `dist/` as a Cloudflare Worker with
-static assets only (no server code), with `not_found_handling: "single-page-application"` so URLs like
+One Worker serves the site and the API. `wrangler.jsonc` serves `dist/` as static assets and runs
+`worker/index.ts` only for `/api/*`, with `not_found_handling: "single-page-application"` so URLs like
 `/menu/strawberry-cloud` serve `index.html`. `public/_headers` caches hashed assets for a year and adds
 basic security headers.
 
-- **From your computer:** `npx wrangler login` once, then `npm run deploy`.
+- **From your computer:** `npx wrangler login` once, then `npm run deploy:dev` (development, Sandbox) or
+  `npm run deploy` (production). Secrets and environments: [`SETUP.md`](SETUP.md).
 - **From GitHub (recommended):** Cloudflare dashboard → Workers & Pages → Create → Import a repository →
-  pick this repo. Build command `npm run build`, deploy command `npx wrangler deploy`. Every push to `main`
+  pick this repo. Build command `npm run build`, deploy command `npx wrangler deploy --env production`. Every push to `main`
   then deploys automatically; pull requests get preview URLs.
 
 GitHub Actions (`.github/workflows/ci.yml`) type-checks, tests, checks assets and builds every push and pull request.

@@ -1,11 +1,51 @@
 {
-  // Cloudflare Workers (static assets only — no server code).
-  // Deploy:  npm run deploy      Local preview of the production build:  npm run preview:cf
-  "name": "art-of-matcha",
+  // Cloudflare Worker: serves the built React app (dist/) and the server-side API (/api/*).
+  //
+  //   Local API (+ site):   npm run dev:api        → http://localhost:8787
+  //   Deploy development:   npm run deploy:dev     → art-of-matcha-dev  (Square Sandbox)
+  //   Deploy production:    npm run deploy         → art-of-matcha      (env.production below)
+  //
+  // Secrets (Square access token, diagnostics token) are NOT in this file:
+  //   local → .dev.vars (git-ignored, see .dev.vars.example)
+  //   deployed → npx wrangler secret put <NAME> [--env production]
+  // See SETUP.md.
+
+  // ---------- development / testing (default) ----------
+  "name": "art-of-matcha-dev",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-21",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // React handles routing in the browser: unknown paths (/menu, /checkout, …) serve index.html
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Only API calls run the Worker first; every other request is served straight from dist/.
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_ENV": "development",
+    "SQUARE_ENVIRONMENT": "sandbox",
+    // The Vite dev server calls the API through its proxy (same origin), so this is only for
+    // direct cross-origin calls during development. The Worker's own origin is always allowed.
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173"
+  },
+
+  "env": {
+    // ---------- production ----------
+    // "vars" are not inherited between environments, so every variable is listed again.
+    "production": {
+      "name": "art-of-matcha",
+      "vars": {
+        "APP_ENV": "production",
+        // Production uses the client's live Square account (never the developer Sandbox).
+        // Until those credentials are added as production secrets, /api/health reports
+        // "square: not_configured" and no Square feature is available.
+        "SQUARE_ENVIRONMENT": "production",
+        // Add the client's domain(s) here if the API is ever called from another origin,
+        // e.g. "https://artofmatcha.com,https://www.artofmatcha.com"
+        "ALLOWED_ORIGINS": ""
+      }
+    }
   }
 }

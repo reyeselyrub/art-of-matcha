@@ -14,5 +14,8 @@ Thumbs.db
 
 # Cloudflare + local photo originals
 .wrangler/
+# local Worker secrets (the empty template .dev.vars.example is committed)
 .dev.vars
+.dev.vars.*
+!.dev.vars.example
 photos-raw/

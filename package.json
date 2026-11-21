@@ -3,17 +3,20 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Art of Matcha — café website with interactive basket, drink customization and a simulated checkout.",
+  "description": "Art of Matcha — café website (React + Vite) with a Cloudflare Worker API foundation (Square Sandbox).",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && npx wrangler dev",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",
     "test:watch": "vitest",
     "check:assets": "node scripts/check-assets.mjs",
     "photos": "node scripts/prepare-photos.mjs",
-    "deploy": "npm run build && npx wrangler deploy",
+    "square:check": "node scripts/square-check.mjs",
+    "deploy": "npm run build && npx wrangler deploy --env production",
+    "deploy:dev": "npm run build && npx wrangler deploy",
     "preview:cf": "npm run build && npx wrangler dev"
   },
   "dependencies": {

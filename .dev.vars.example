@@ -1,0 +1,13 @@
+# Local secrets for `wrangler dev`.
+#   1. Copy this file to .dev.vars   (cp .dev.vars.example .dev.vars)
+#   2. Fill in your Square *Sandbox* credentials (Developer Console → your app → Sandbox → Credentials / Locations)
+# .dev.vars is git-ignored. Never commit real values, never put production credentials here.
+
+SQUARE_ENVIRONMENT=sandbox
+SQUARE_APPLICATION_ID=
+SQUARE_ACCESS_TOKEN=
+SQUARE_LOCATION_ID=
+
+# Protects GET /api/dev/square (development only). Use a long random value, e.g.:
+#   node -e "console.log(crypto.randomUUID() + crypto.randomUUID())"
+DIAGNOSTICS_TOKEN=

@@ -1,0 +1,19 @@
+{
+  // Type-checks the Cloudflare Worker (npm run typecheck). Workers expose web-standard APIs
+  // (fetch, Request, Response, crypto, AbortSignal), so the WebWorker lib covers everything used.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "WebWorker"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["./**/*.ts"]
+}
