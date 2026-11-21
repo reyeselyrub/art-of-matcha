@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers (static assets only — no server code).
+  // Deploy:  npm run deploy      Local preview of the production build:  npm run preview:cf
+  "name": "art-of-matcha",
+  "compatibility_date": "2026-11-21",
+  "assets": {
+    "directory": "./dist",
+    // React handles routing in the browser: unknown paths (/menu, /checkout, …) serve index.html
+    "not_found_handling": "single-page-application"
+  }
+}

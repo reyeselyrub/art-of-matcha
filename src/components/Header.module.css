@@ -13,3 +13,14 @@
 .basketBtn:hover { border-color:var(--aom-ink) }
 .count { min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--aom-pink);font-size:12px;font-weight:600;display:grid;place-items:center }
 .menuBtn { width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center }
+
+/* Very narrow phones (< 360px, e.g. iPhone SE 1st gen): the header content needs ~363px,
+   so tighten spacing and scale the wordmark slightly. No change at 360px and wider. */
+@media (max-width: 359.98px) {
+  .nav { gap:8px;padding:0 12px }
+  .brand { gap:5px }
+  .artOf { font-size:11px;letter-spacing:.28em }
+  .matcha { font-size:26px }
+  .actions { gap:2px }
+  .basketBtn { padding:0 11px 0 9px;gap:6px }
+}

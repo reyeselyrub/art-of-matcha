@@ -13,9 +13,12 @@ npm test           # unit tests (Vitest)
 npm run typecheck  # TypeScript
 npm run build      # production build in dist/
 npm run preview    # serve the production build
+npm run check:assets   # which photos / hero frames are in place, and any naming mistakes
+npm run photos         # crop + optimise originals from photos-raw/ (needs: npm i -D sharp)
+npm run deploy         # build and deploy to Cloudflare
 ```
 
-Requires Node 18.18+.
+Requires Node 18.18+ (22 recommended; see `.nvmrc`). Step-by-step checks: [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 
 ## What's where
 
@@ -37,6 +40,7 @@ src/
     hero/                scroll-driven hero + frame sequence
   pages/                 home sections, menu, product (customize), locations, checkout, order
 tests/                   unit tests
+scripts/                 check-assets.mjs, prepare-photos.mjs
 design/                  the approved Claude Design export (reference only)
 ```
 
@@ -88,10 +92,19 @@ Drop files into `src/assets/…` and they replace the placeholders automatically
 | `showGrain` / `grainOpacity` | `true` / `0.09` | film grain overlay (0.09 is the design's value) |
 | `maxQtyPerLine` | `20` | per-item quantity limit |
 
-## Deploying
+## Deploying (Cloudflare Workers, static assets)
 
-It's a static single-page app: deploy `dist/`. All routes must serve `index.html`.
-`public/_redirects` (Netlify) and `vercel.json` (Vercel) are included. For a sub-path, set Vite's `base`.
+The site is a static single-page app. `wrangler.jsonc` deploys `dist/` as a Cloudflare Worker with
+static assets only (no server code), with `not_found_handling: "single-page-application"` so URLs like
+`/menu/strawberry-cloud` serve `index.html`. `public/_headers` caches hashed assets for a year and adds
+basic security headers.
+
+- **From your computer:** `npx wrangler login` once, then `npm run deploy`.
+- **From GitHub (recommended):** Cloudflare dashboard → Workers & Pages → Create → Import a repository →
+  pick this repo. Build command `npm run build`, deploy command `npx wrangler deploy`. Every push to `main`
+  then deploys automatically; pull requests get preview URLs.
+
+GitHub Actions (`.github/workflows/ci.yml`) type-checks, tests, checks assets and builds every push and pull request.
 
 ## Design fidelity
 

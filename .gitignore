@@ -11,3 +11,8 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Cloudflare + local photo originals
+.wrangler/
+.dev.vars
+photos-raw/

@@ -14,6 +14,17 @@ src/assets/
 
 After adding or renaming files, restart `npm run dev` (or rebuild) so they're picked up.
 
+**Check what's in place at any time:** `npm run check:assets`. It lists every slot and flags misspelled
+names, duplicates, unsupported formats, photos that are too small, too heavy or the wrong shape, and gaps
+in the hero frame sequence.
+
+**Easiest way to add photos:** put your originals (any size, JPG/PNG/HEIC…) in `photos-raw/products/`,
+`photos-raw/locations/` or `photos-raw/story/`, named after the product (`Strawberry Cloud Matcha.jpg` or
+`strawberry-cloud.jpg` both work), then run `npm run photos`. It crops each one to 4:5, resizes it to
+1200 × 1500 and saves an optimised WebP with the right name. Add `--smart` to crop around the most
+interesting area instead of the centre. One-time setup: `npm install --save-dev sharp`.
+`photos-raw/` is git-ignored, so your full-size originals stay on your computer.
+
 ## products/ — name each file after the product id
 
 | File name | Product | Shown on |
@@ -31,10 +42,12 @@ After adding or renaming files, restart `npm run dev` (or rebuild) so they're pi
 | `pink-croissant.jpg` | Pink Cloud Croissant | 〃 |
 
 - Formats: `.jpg`, `.jpeg`, `.png`, `.webp` or `.avif`.
-- Recommended: **1600 × 2000 px (4:5 portrait)**, subject centred. The photo is cropped
-  with `cover`, so it fills portrait (4:5, 3:4) and square (menu) frames. Keep the important
-  part in the middle 70%.
-- Keep each file under ~400 KB (WebP at quality 80 is ideal).
+- Recommended: **1200 × 1500 px (4:5 portrait)**, subject centred. Every slot crops with `cover`:
+  4:5 (home carousel, product page), 3:4 (home Sweets, which trims about 3% off each side) and 1:1 (menu,
+  which trims about 10% off top and bottom). Keep the drink or pastry inside the **middle 80% of the height**.
+- Shoot or edit on a soft, light background close to the card tints (blush pink, sage, cream) so photos sit
+  naturally in the design.
+- Keep each file under ~300 KB (WebP at quality 80 is ideal).
 
 The basket deliberately keeps the **illustrated miniatures** (`features/basket/MiniArt.tsx`).
 Photos are only used on the menu and product pages.
@@ -74,3 +87,6 @@ Tips:
   inside it (`contain`).
 - Frames load coarse-to-fine (every 16th first), so scrubbing works almost immediately.
 - To tune the scroll length, change `heroScrollLength` in `src/config/site.ts`.
+- On phones (under 820px) with more than 120 frames, every second frame is used automatically: half the
+  download and memory, still smooth.
+- Run `npm run check:assets` afterwards: it reports the frame count, size, total MB and any missing numbers.

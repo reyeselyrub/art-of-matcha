@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { assets } from '../../assets';
 import { SITE } from '../../config/site';
 import { HERO_STAGES } from '../../data/content';
@@ -8,6 +8,8 @@ import { useNavigate } from '../../router/Router';
 import { paths } from '../../router/routes';
 import s from './Hero.module.css';
 import { useHeroScroll } from './useHeroScroll';
+
+const MOBILE_FRAME_LIMIT = 120;
 
 /**
  * "Build a Strawberry Cloud Matcha as you scroll".
@@ -20,7 +22,11 @@ export function Hero() {
   const reduced = useReducedMotion();
   const mob = width < SITE.mobileBreakpoint;
   const showStages = !mob && width >= SITE.heroStagesMinWidth;
-  const frames = assets.heroFrames;
+  // Phones get every second frame of long sequences: half the download and memory, still smooth.
+  const frames = useMemo(() => {
+    const all = assets.heroFrames;
+    return mob && all.length > MOBILE_FRAME_LIMIT ? all.filter((_, i) => i % 2 === 0 || i === all.length - 1) : all;
+  }, [mob]);
   const usesSequence = frames.length > 0;
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
