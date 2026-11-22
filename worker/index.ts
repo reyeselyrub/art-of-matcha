@@ -13,13 +13,19 @@ import { checkCors } from './http/cors';
 import { errorResponse, withHeaders } from './http/respond';
 import { Router, type RequestContext } from './http/router';
 import { createLogger, type LogSink } from './lib/log';
+import { catalogImport, catalogPreview } from './routes/catalogDev';
 import { squareDiagnostics } from './routes/diagnostics';
 import { health } from './routes/health';
+import { cartQuote, menu } from './routes/menu';
 
 export const router = new Router()
   .get('/api/health', health)
-  .get('/api/dev/square', squareDiagnostics);
-// Future (not implemented yet — see worker/services/): menu, orders, checkout, newsletter, reservations.
+  .get('/api/menu', menu)
+  .post('/api/cart/quote', cartQuote)
+  .get('/api/dev/square', squareDiagnostics)
+  .get('/api/dev/catalog/preview', catalogPreview)
+  .post('/api/dev/catalog/import', catalogImport);
+// Future (not implemented yet — see worker/services/): orders, checkout, newsletter, reservations.
 
 export interface WorkerDeps {
   fetch?: typeof fetch;

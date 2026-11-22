@@ -50,6 +50,13 @@ worker/
 tests/worker/           backend tests (run by the existing `npm test`)
 ```
 
+### Phase 2A — menu & Square Catalog
+
+`worker/catalog/` joins the website menu to Square Catalog by a hidden `aom_id` attribute.
+New endpoints: `GET /api/menu` (public, cached), `POST /api/cart/quote` (server-side pricing),
+`GET /api/dev/catalog/preview` and `POST /api/dev/catalog/import` (development + Sandbox only).
+See [`CATALOG.md`](CATALOG.md).
+
 ### Decisions
 
 - **No Square SDK.** The REST API over `fetch` keeps the Worker dependency-free, small and

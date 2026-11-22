@@ -131,6 +131,36 @@ export class SquareClient {
     return Array.isArray(data.locations) ? data.locations : [];
   }
 
+  /**
+   * ListCatalog — GET /v2/catalog/list, following every page (100 objects per page).
+   * Items include their variations; modifier lists include their modifiers.
+   */
+  async listCatalog<T = unknown>(types: string[], maxPages = 50): Promise<T[]> {
+    const out: T[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < maxPages; page++) {
+      const qs = new URLSearchParams({ types: types.join(',') });
+      if (cursor) qs.set('cursor', cursor);
+      const data = await this.request<{ objects?: T[]; cursor?: string }>('GET', `/v2/catalog/list?${qs}`);
+      if (Array.isArray(data.objects)) out.push(...data.objects);
+      cursor = data.cursor;
+      if (!cursor) return out;
+    }
+    throw new Error('Square catalog has more pages than expected');
+  }
+
+  /** BatchUpsertCatalogObjects — POST /v2/catalog/batch-upsert. Each batch is all-or-nothing. */
+  async batchUpsertCatalog<T = unknown>(
+    idempotencyKey: string,
+    batches: { objects: unknown[] }[],
+  ): Promise<{ objects: T[]; idMappings: { client_object_id: string; object_id: string }[] }> {
+    const data = await this.request<{ objects?: T[]; id_mappings?: { client_object_id: string; object_id: string }[] }>('POST', '/v2/catalog/batch-upsert', {
+      idempotency_key: idempotencyKey,
+      batches,
+    });
+    return { objects: data.objects ?? [], idMappings: data.id_mappings ?? [] };
+  }
+
   /** RetrieveLocation — GET /v2/locations/{id}. */
   async retrieveLocation(id: string): Promise<SquareLocation> {
     const data = await this.request<{ location: SquareLocation }>('GET', `/v2/locations/${encodeURIComponent(id)}`);

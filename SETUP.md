@@ -101,6 +101,13 @@ curl -H "Authorization: Bearer <DIAGNOSTICS_TOKEN>" http://127.0.0.1:8787/api/de
 The endpoint only exists when `APP_ENV=development` and `SQUARE_ENVIRONMENT=sandbox`; in
 production it returns 404.
 
+## 6b. Menu and Square Catalog
+
+With `npm run dev:api` running: `npm run catalog:preview` shows what the website would create or
+map in your Sandbox catalog (read-only), and `npm run catalog:import -- --confirm <hash>` creates
+exactly that. `http://127.0.0.1:8787/api/menu` then shows Square's prices and availability.
+Details, safety rules and how the café owner manages the menu: [`docs/CATALOG.md`](docs/CATALOG.md).
+
 ## 7. Deploy the development environment
 
 ```bash

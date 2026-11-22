@@ -7,7 +7,7 @@ implement it without re-deciding the architecture.
 
 | Module | Phase | Responsibility |
 |---|---|---|
-| `orders.ts` | 2 | Turn a basket into a priced Square order (server-side prices only) |
+| `orders.ts` | 2B | Turn a basket into a priced Square order (pricing done: `worker/catalog/pricing.ts`) |
 | `checkout.ts` | 3 | Create a Square-hosted checkout (Payment Link) for an order; handle webhooks |
 | `newsletter.ts` | later | "Join the Club" sign-ups with double opt-in |
 | `reservations.ts` | later | Table reservation requests and availability |

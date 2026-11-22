@@ -17,12 +17,14 @@ npm run check:assets   # which photos / hero frames are in place, and any naming
 npm run photos         # crop + optimise originals from photos-raw/ (needs: npm i -D sharp)
 npm run dev:api        # Cloudflare Worker + API locally on :8787 (reads .dev.vars)
 npm run square:check   # verify Square Sandbox credentials (with dev:api running)
+npm run catalog:preview  # what would be created/mapped in the Square Sandbox catalog (read-only)
+npm run catalog:import -- --confirm <hash>  # create exactly what the preview showed
 npm run deploy:dev     # build and deploy the development Worker (Square Sandbox)
 npm run deploy         # build and deploy production
 ```
 
 Requires Node 18.18+ (22 recommended; see `.nvmrc`). Step-by-step checks: [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
-Backend, Cloudflare and Square setup: [`SETUP.md`](SETUP.md) · design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Backend, Cloudflare and Square setup: [`SETUP.md`](SETUP.md) · design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · menu & Square Catalog: [`docs/CATALOG.md`](docs/CATALOG.md).
 
 ## What's where
 

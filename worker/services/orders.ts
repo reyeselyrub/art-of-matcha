@@ -5,6 +5,9 @@
  * will rebuild every line from the catalogue, compute prices itself and create a Square order
  * (Orders API: POST /v2/orders) at SQUARE_LOCATION_ID with pickup fulfillment details.
  *
+ * Pricing already exists: worker/catalog/pricing.ts (quoteCart) validates lines and prices them
+ * from Square — reuse it, then create the Square order with the mapped catalog object ids.
+ *
  * Planned endpoint: POST /api/orders  (body: OrderRequest, header: Idempotency-Key)
  */
 

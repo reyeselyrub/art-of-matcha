@@ -1,4 +1,5 @@
-import { ApiError, notFound } from '../http/errors';
+import { requireDevAccess } from '../http/devGuard';
+import { ApiError } from '../http/errors';
 import { json } from '../http/respond';
 import type { RequestContext } from '../http/router';
 import { SquareApiError, SquareClient, SquareNetworkError } from '../square/client';
@@ -14,21 +15,8 @@ import { SquareApiError, SquareClient, SquareNetworkError } from '../square/clie
  * - Responses never include the access token or the diagnostics token.
  */
 export async function squareDiagnostics(ctx: RequestContext): Promise<Response> {
-  const { config, request, log } = ctx;
-  if (config.appEnv !== 'development' || config.square.environment !== 'sandbox') throw notFound();
-
-  if (!config.diagnosticsToken)
-    throw new ApiError(503, 'diagnostics_disabled', 'Set DIAGNOSTICS_TOKEN in .dev.vars to enable this check.');
-  const auth = request.headers.get('Authorization') ?? '';
-  const supplied = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  if (!supplied || !timingSafeEqual(supplied, config.diagnosticsToken))
-    throw new ApiError(401, 'unauthorized', 'Missing or wrong diagnostics token.', undefined, { 'WWW-Authenticate': 'Bearer' });
-
-  if (config.issues.length)
-    throw new ApiError(503, 'square_not_configured', 'Square credentials are missing or invalid.', {
-      issues: config.issues.map(({ key, problem, message }) => ({ key, problem, message })),
-    });
-
+  const { config, log } = ctx;
+  requireDevAccess(ctx);
   const { accessToken, locationId } = config.square as Required<typeof config.square>;
   const square = new SquareClient({ environment: 'sandbox', accessToken, fetch: ctx.fetch });
   const base = { environment: square.environment, apiHost: new URL(square.baseUrl).host, apiVersion: square.apiVersion };
@@ -85,13 +73,4 @@ export async function squareDiagnostics(ctx: RequestContext): Promise<Response> 
   );
 }
 
-/** Constant-time string comparison (avoids leaking the token through response timing). */
-export function timingSafeEqual(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const x = enc.encode(a);
-  const y = enc.encode(b);
-  let diff = x.length ^ y.length;
-  const n = Math.max(x.length, y.length);
-  for (let i = 0; i < n; i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  return diff === 0;
-}
+export { timingSafeEqual } from '../http/devGuard';
