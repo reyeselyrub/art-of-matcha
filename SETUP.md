@@ -66,10 +66,10 @@ Fill in the four Square values and a long random `DIAGNOSTICS_TOKEN`
 ## 5. Run the backend locally
 
 ```bash
-npm run dev:api        # Worker + API on http://localhost:8787 (reads .dev.vars)
+npm run dev:api        # Worker + API on http://127.0.0.1:8787 (reads .dev.vars)
 ```
 
-- `http://localhost:8787/api/health` should show `"config":"ok","square":"configured"`.
+- `http://127.0.0.1:8787/api/health` should show `"config":"ok","square":"configured"`.
   In development the health check names any missing or invalid variable (never its value).
 - To use the API from the Vite site, run `npm run dev` in a second terminal: Vite proxies `/api` to port 8787.
 - `npm run preview:cf` builds the site and serves the real production bundle + API together on port 8787.
@@ -95,7 +95,7 @@ This calls `GET /api/dev/square`, which lists locations through Square's Locatio
 belongs to the account and is `ACTIVE`. You can call it directly too:
 
 ```bash
-curl -H "Authorization: Bearer <DIAGNOSTICS_TOKEN>" http://localhost:8787/api/dev/square
+curl -H "Authorization: Bearer <DIAGNOSTICS_TOKEN>" http://127.0.0.1:8787/api/dev/square
 ```
 
 The endpoint only exists when `APP_ENV=development` and `SQUARE_ENVIRONMENT=sandbox`; in
@@ -133,6 +133,8 @@ reports `"square":"not_configured"`.
 | `/api/dev/square` returns 404 | You're on production config (`APP_ENV` isn't `development` or Square isn't `sandbox`). That's intended. |
 | `forbidden_origin` (403) | The calling site's origin isn't the Worker's own and isn't in `ALLOWED_ORIGINS` (wrangler.jsonc). |
 | `Could not reach http://127.0.0.1:8787` | Start `npm run dev:api` first. |
+| Wrangler says `Ready on http://127.0.0.1:8788` (not 8787), or the site 404s while the API works | Another `wrangler dev` is still running and holds 8787 (an old one started before `dist/` was built serves an empty site). Close that terminal, or point the check at the new port: `API_URL=http://127.0.0.1:8788 npm run square:check`. |
+| `localhost:8787` doesn't respond but `127.0.0.1:8787` does | Wrangler listens on IPv4 only; some Windows tools resolve `localhost` to IPv6 first. Use `127.0.0.1`. |
 | `wrangler: command not found` / prompts to install | Run `npm install -D wrangler`. |
 | Site 404s at :8787 | Run `npm run build` (or `npm run preview:cf`) so `dist/` exists. |
 
