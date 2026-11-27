@@ -3,24 +3,34 @@
 The website (React + Vite) and its API (a Cloudflare Worker in `worker/`) live in this one
 project and deploy together as one Worker. See `docs/ARCHITECTURE.md` for the design.
 
-> **Phase 1 status:** infrastructure only. The API has a health check and a development-only
-> Square Sandbox connectivity check. No orders, checkout or payments are implemented, and the
-> website still uses its simulated checkout.
+> **Current status:** Full-stack storefront (React 18 + Vite 7 + Vitest 4), Cloudflare Worker API,
+> Square Sandbox commerce (Catalog, Orders, Hosted Checkout, Refunds, Matcha Club Customers),
+> transactional notifications (`sandbox_sink` / Resend), SQLite Durable Object table reservations,
+> `/staff` 5-role RBAC & Cloudflare Access dashboard (with CSV/XLSX exports and business-hours controls),
+> and the zero-credential **Public Portfolio Demo (`env.demo`)** are implemented and verified by
+> 26 automated suites (219 tests). Live production payments, Resend live sending, and Cloudflare Access
+> tenant bindings remain gated until external merchant credentials and approvals are provisioned.
+> See [`docs/DEPLOYMENT_PORTFOLIO.md`](docs/DEPLOYMENT_PORTFOLIO.md) and [`docs/PRE_LAUNCH_AUDIT.md`](docs/PRE_LAUNCH_AUDIT.md).
 
 ---
 
 ## 1. Install and start
 
-Requirements: Node.js 22 (see `.nvmrc`; 18.18+ works) and npm.
+Requirements: **Node.js 22 LTS recommended** (see `.nvmrc`; supported range `^20.19.0 || >=22.12.0`) and npm.
 
 ```bash
-npm install
-npm install -D wrangler      # Cloudflare CLI, once (scripts fall back to npx wrangler)
+npm ci                       # clean deterministic install from package-lock.json (includes wrangler)
 npm run dev                  # website → http://localhost:5173
 ```
 
-Other commands: `npm test` (all unit tests, frontend + backend), `npm run typecheck`
-(frontend + worker), `npm run build` (production build into `dist/`).
+**Zero-credential Public Portfolio Demo:**
+```bash
+npm run build:demo && npm run preview:demo   # isolated demo site + Owner Demo → http://127.0.0.1:8787
+```
+
+Other offline commands (no credentials required): `npm test` (26 Vitest 4 suites, 219 tests),
+`npm run typecheck` (frontend + worker), `npm run check:assets`, `npm run build:demo`, and
+`npm run build` (standard production build into `dist/`).
 
 ## 2. Configure Cloudflare
 
@@ -108,6 +118,23 @@ map in your Sandbox catalog (read-only), and `npm run catalog:import -- --confir
 exactly that. `http://127.0.0.1:8787/api/menu` then shows Square's prices and availability.
 Details, safety rules and how the café owner manages the menu: [`docs/CATALOG.md`](docs/CATALOG.md).
 
+## 6c. Pickup Orders & Square-Hosted Checkout in Sandbox (Phase 2B & Phase 3)
+
+With `npm run dev:api` running (and the catalog imported):
+
+```bash
+npm run orders:check
+npm run checkout:check
+npm run notifications:check
+```
+
+`orders:check` verifies `GET /api/pickup/config` and direct order creation (`POST /api/orders`).
+`checkout:check` creates a real Square Sandbox Payment Link and canonical Square Order via
+`POST /api/checkout`, tests a declined Sandbox card (`cnon:card-nonce-declined`), completes a real
+Square Sandbox payment (`cnon:card-nonce-ok`), verifies `RetrievePayment` + `RetrieveOrder`
+reconciliation, and confirms the pickup fulfillment transitions from `PROPOSED` to `RESERVED`.
+Full details: [`docs/ORDERS.md`](docs/ORDERS.md) and [`docs/CHECKOUT.md`](docs/CHECKOUT.md).
+
 ## 7. Deploy the development environment
 
 ```bash
@@ -142,7 +169,7 @@ reports `"square":"not_configured"`.
 | `Could not reach http://127.0.0.1:8787` | Start `npm run dev:api` first. |
 | Wrangler says `Ready on http://127.0.0.1:8788` (not 8787), or the site 404s while the API works | Another `wrangler dev` is still running and holds 8787 (an old one started before `dist/` was built serves an empty site). Close that terminal, or point the check at the new port: `API_URL=http://127.0.0.1:8788 npm run square:check`. |
 | `localhost:8787` doesn't respond but `127.0.0.1:8787` does | Wrangler listens on IPv4 only; some Windows tools resolve `localhost` to IPv6 first. Use `127.0.0.1`. |
-| `wrangler: command not found` / prompts to install | Run `npm install -D wrangler`. |
+| `wrangler: command not found` / prompts to install | Run `npm ci` so local `devDependencies` (including `wrangler`) are installed. |
 | Site 404s at :8787 | Run `npm run build` (or `npm run preview:cf`) so `dist/` exists. |
 
 ## 9. Connecting the client's live Square account (production)

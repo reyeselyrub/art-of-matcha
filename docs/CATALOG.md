@@ -4,9 +4,10 @@ Square Catalog is the source of truth for **prices and availability**. The websi
 source of truth for **presentation**: names as displayed, descriptions, photos, colours, the
 cup builder. The two are joined by stable website ids.
 
-> Status: integrated and verified against the Square **Sandbox**. The website UI still displays
-> its own menu (`src/data/catalog.ts`) until the café owner approves prices (see "Needs owner
-> approval" below). Checkout is unchanged and still simulated.
+> Status: integrated, synchronized, and verified against Square **Sandbox** (`SQUARE_LOCATION_ID`) on
+> **2026-11-22**. Runtime frontend pricing (`src/store/menu.ts` + `CheckoutPage.tsx`) overlays live
+> Square prices from `GET /api/menu` and quotes baskets via `POST /api/cart/quote`, with synced
+> local fallback defaults in `src/data/catalog.ts`. All visual design elements remain unchanged.
 
 ## How it fits together
 
@@ -30,8 +31,10 @@ src/data/catalog.ts ──(proposal, used only to create missing objects)──�
 | `worker/catalog/pricing.ts` | Server-side basket pricing and validation |
 | `worker/catalog/menuService.ts` | 60 s cache, single-flight, stale-on-error (30 min) |
 | `worker/routes/menu.ts` | `GET /api/menu`, `POST /api/cart/quote` |
-| `worker/routes/catalogDev.ts` | `GET /api/dev/catalog/preview`, `POST /api/dev/catalog/import` |
-| `src/services/menuService.ts` | Typed website client (not wired into the UI yet) |
+| `worker/routes/catalogDev.ts` | `GET /api/dev/catalog/preview`, `POST /api/dev/catalog/import`, `GET /api/dev/catalog/prices/preview`, `POST /api/dev/catalog/prices/apply` |
+| `worker/catalog/priceSync.ts` | Version-checked, hash-confirmed Square Sandbox price sync (8 approved products only; 3 excluded) |
+| `src/services/menuService.ts` | Typed website client for `GET /api/menu` and `POST /api/cart/quote` |
+| `src/store/menu.ts` | Runtime Square-authoritative price overlay store wired into Home, Menu, Product, Search, Builder, Basket & Checkout |
 
 ## Mapping
 
@@ -108,6 +111,38 @@ npm run catalog:import -- --confirm <hash>        # creates exactly what the pre
 
 Sandbox import done on 2026-11-21: 53 entries created (1 attribute definition, 3 categories,
 5 modifier lists, 22 modifiers, 11 items, 11 variations); a second preview maps all 53.
+
+### Approved Square Sandbox Price Synchronization (2026-11-22)
+
+On **2026-11-22**, eight owner-approved product variation prices were synchronized in-place in
+Square Sandbox (`SQUARE_LOCATION_ID`) via `npm run catalog:prices:preview` +
+`npm run catalog:prices:apply -- --confirm <hash>` (version-checked `BatchUpsertCatalogObjects`
+on existing `ITEM_VARIATION` objects; zero duplicates created, zero objects deleted/recreated,
+all modifiers unchanged):
+
+| Website Product ID | Product Name | Before | Approved New Price | Status |
+|---|---|---:|---:|---|
+| `strawberry-cloud` | Strawberry Cloud Matcha | $7.50 | **$7.00** | Updated in-place |
+| `vanilla-cloud` | Vanilla Cloud Matcha | $7.25 | **$7.50** | Updated in-place |
+| `everyday` | The Everyday Matcha | $5.75 | **$6.50** | Updated in-place |
+| `honey-glow` | Honey Glow Matcha | $6.25 | **$7.25** | Updated in-place |
+| `coconut-kiss` | Coconut Kiss | $6.75 | **$7.50** | Updated in-place |
+| `dirty-little` | Dirty Little Matcha | $7.00 | **$8.00** | Updated in-place |
+| `melt-cookie` | Matcha Melt Cookie | $3.75 | **$4.50** | Updated in-place |
+| `pink-croissant` | Pink Cloud Croissant | $5.25 | **$6.00** | Updated in-place |
+
+**Explicitly Excluded (Untouched — identical Square variation version preserved):**
+
+| Website Product ID | Product Name | Price | Status |
+|---|---|---:|---|
+| `blueberry-dream` | Blueberry Dream Matcha | **$7.75** | Untouched |
+| `strawberry-mochi` | Strawberry Mochi | **$4.50** | Untouched |
+| `matcha-cheesecake` | Matcha Cheesecake | **$6.50** | Untouched |
+
+**Post-Update Sandbox Verification (2026-11-22):**
+- 53/53 Square Catalog objects mapped (`create: 0`, `review: 0`, `priceDifferences: 0`, all 14 modifiers intact).
+- `GET /api/menu` and `POST /api/cart/quote` verified returning exact updated Square prices (`$29.50` test basket).
+- Stale-price guard verified: submitting old pre-sync subtotal (`$28.50`) to `POST /api/checkout` returned HTTP `409 price_mismatch` (`actualSubtotal: 2950`); fresh checkout succeeded in Square Sandbox.
 
 ## How the café owner manages the menu (once the UI uses Square)
 
