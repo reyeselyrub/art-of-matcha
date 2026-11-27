@@ -4,9 +4,9 @@ import type { CartLine } from '../store/cart';
 /**
  * Client for the Worker's menu API (Square-backed prices and availability).
  *
- * Not wired into the UI yet: the website still displays its own menu (src/data/catalog.ts)
- * until the café owner approves Square prices and a sold-out presentation is designed.
- * Photos, copy and colours always stay in the website — the API only supplies price/availability.
+ * Wired into runtime pricing via `src/store/menu.ts` (overlaying Square prices while keeping
+ * approved website names, descriptions, photography, and styling in `src/data/catalog.ts`)
+ * and `CheckoutPage.tsx` (authoritative server-side `POST /api/cart/quote` verification).
  */
 
 export type { CartQuote, MenuGroup, MenuOption, MenuProduct, PublicMenu } from '../../worker/catalog/types';

@@ -45,7 +45,9 @@ export function useScrollEffects(root: RefObject<HTMLElement | null>) {
       if (!raf) raf = requestAnimationFrame(update);
     };
     if (!reduced && layers.length) {
-      update();
+      // Avoid forcing synchronous full-page layout at scrollY === 0 on initial mount;
+      // parallax elements sit well below the fold until the user begins scrolling.
+      if (window.scrollY > 0) raf = requestAnimationFrame(update);
       window.addEventListener('scroll', onScroll, { passive: true });
     }
     return () => {

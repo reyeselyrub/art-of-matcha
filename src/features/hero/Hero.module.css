@@ -16,7 +16,8 @@
 .cta:hover { background:var(--aom-matcha-deep);transform:translateY(-2px) }
 .visual { flex:0 0 auto;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px }
 .sequence { position:relative;width:clamp(260px,38vw,620px);aspect-ratio:1 }
-.canvas { width:100%;height:100%;display:block }
+.poster { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none }
+.canvas { position:relative;z-index:1;width:100%;height:100%;display:block }
 .loader { position:absolute;left:0;right:0;bottom:0;margin:0;text-align:center;font-family:var(--aom-font-mono);font-size:11px;letter-spacing:.08em }
 .cup { position:relative;aspect-ratio:3/4.1;margin-top:clamp(36px,7vh,90px);transform-origin:50% 100% }
 .stream { position:absolute;left:50%;top:-38%;bottom:100%;width:5%;transform:translateX(-50%);border-radius:99px;background:#FBF5EA;opacity:0 }

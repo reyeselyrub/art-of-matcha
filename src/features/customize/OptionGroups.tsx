@@ -1,5 +1,6 @@
 import { EXTRAS, MILKS, SWEETNESS, type DrinkProduct } from '../../data/catalog';
 import { formatPrice } from '../../domain/money';
+import { liveExtraPrice, liveMilkPrice, useLiveMenu } from '../../store/menu';
 import s from './OptionGroups.module.css';
 import type { DrinkConfigApi } from './useDrinkConfig';
 
@@ -21,18 +22,22 @@ interface Props {
 
 /** Milk / Sweetness / Extras pickers — the same rules and copy everywhere a drink is customized. */
 export function OptionGroups({ product, api, surface }: Props) {
+  const liveMenu = useLiveMenu();
   const { config, setMilk, setSweet, toggleExtra } = api;
   const groups: { label: string; hint: string; options: Option[] }[] = [
     {
       label: 'Milk',
       hint: 'Whole milk is always free. Plant milks are +$0.75.',
-      options: MILKS.map((m) => ({
-        key: m.id,
-        name: m.name,
-        sub: m.id === product.baseMilk ? 'In the recipe' : m.price ? '+' + formatPrice(m.price) : 'Free',
-        selected: config.milk === m.id,
-        onClick: () => setMilk(m.id),
-      })),
+      options: MILKS.map((m) => {
+        const milkCost = liveMilkPrice(product.id, m.id, product.baseMilk, m.price, liveMenu);
+        return {
+          key: m.id,
+          name: m.name,
+          sub: m.id === product.baseMilk ? 'In the recipe' : milkCost ? '+' + formatPrice(milkCost) : 'Free',
+          selected: config.milk === m.id,
+          onClick: () => setMilk(m.id),
+        };
+      }),
     },
     {
       label: 'Sweetness',
@@ -53,10 +58,11 @@ export function OptionGroups({ product, api, surface }: Props) {
       options: EXTRAS.map((e) => {
         const included = product.includes.includes(e.id);
         const on = !!config.extras[e.id];
+        const extraCost = liveExtraPrice(e.id, e.price, liveMenu);
         return {
           key: e.id,
           name: e.name,
-          sub: included ? (on ? 'Included + extra portion, +' + formatPrice(e.price) : 'Included · tap for extra +' + formatPrice(e.price)) : '+' + formatPrice(e.price),
+          sub: included ? (on ? 'Included + extra portion, +' + formatPrice(extraCost) : 'Included · tap for extra +' + formatPrice(extraCost)) : '+' + formatPrice(extraCost),
           selected: on,
           included,
           onClick: () => toggleExtra(e.id),

@@ -8,6 +8,8 @@ export type Route =
   | { name: 'locations' }
   | { name: 'checkout' }
   | { name: 'order'; orderNo: string }
+  | { name: 'reservation'; reference: string }
+  | { name: 'staff' }
   | { name: 'notFound' };
 
 const CATS: readonly string[] = ['cloud', 'classics', 'sweets'];
@@ -26,15 +28,22 @@ export function parseRoute(pathname: string, search: string): Route {
   if (path === '/checkout') return { name: 'checkout' };
   m = path.match(/^\/order\/([\w-]+)$/);
   if (m) return { name: 'order', orderNo: m[1] };
+  m = path.match(/^\/reservation\/([\w-]+)$/);
+  if (m) return { name: 'reservation', reference: m[1] };
+  if (path === '/staff') return { name: 'staff' };
   return { name: 'notFound' };
 }
 
 /** URL builders — use these instead of hand-writing paths. */
 export const paths = {
-  home: (anchor?: 'story' | 'club' | 'build' | 'signature') => (anchor ? `/#${anchor}` : '/'),
+  home: (anchor?: 'story' | 'club' | 'build' | 'signature' | 'contact') => (anchor ? `/#${anchor}` : '/'),
   menu: (category: CategoryId | 'all' = 'all') => (category === 'all' ? '/menu' : `/menu?category=${category}`),
   product: (id: string, editKey?: string) => `/menu/${id}` + (editKey ? `?edit=${encodeURIComponent(editKey)}` : ''),
-  locations: () => '/locations',
+  locations: (anchor?: 'blush' | 'greenhouse') => (anchor ? `/locations#${anchor}` : '/locations'),
   checkout: () => '/checkout',
   order: (orderNo: string) => `/order/${orderNo}`,
+  reservation: (reference: string, token?: string) =>
+    `/reservation/${encodeURIComponent(reference)}` +
+    (token ? `?token=${encodeURIComponent(token)}` : ''),
+  staff: () => '/staff',
 };

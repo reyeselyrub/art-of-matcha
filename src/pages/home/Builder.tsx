@@ -1,10 +1,11 @@
-import { DRINKS, findProduct, isDrink, type DrinkProduct } from '../../data/catalog';
-import { optionsLabel, unitPrice } from '../../domain/drinkConfig';
+import { DRINKS, EXTRAS, MILKS, findProduct, isDrink, type DrinkProduct } from '../../data/catalog';
+import { optionsLabel } from '../../domain/drinkConfig';
 import { formatPrice } from '../../domain/money';
 import { addToBasket } from '../../features/basket/addToBasket';
 import { CupPreview } from '../../features/customize/CupPreview';
 import { OptionGroups } from '../../features/customize/OptionGroups';
 import { useDrinkConfig } from '../../features/customize/useDrinkConfig';
+import { liveUnitPrice, useLiveMenu } from '../../store/menu';
 import s from './Builder.module.css';
 
 /**
@@ -12,10 +13,11 @@ import s from './Builder.module.css';
  * Independent from the product customization page (each keeps its own choices).
  */
 export function Builder() {
+  const liveMenu = useLiveMenu();
   const api = useDrinkConfig(DRINKS[0]);
   const found = findProduct(api.config.pid);
   const product: DrinkProduct = found && isDrink(found) ? found : DRINKS[0];
-  const total = unitPrice(product, api.config);
+  const total = liveUnitPrice(product, api.config, MILKS, EXTRAS, liveMenu);
   const c = api.config;
   const isDefault = c.milk === product.baseMilk && c.sweet === 'Regular' && !Object.values(c.extras).some(Boolean);
 

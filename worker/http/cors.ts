@@ -6,8 +6,8 @@ import { ApiError } from './errors';
  * anywhere else are rejected before any route runs. No cookies/credentials are ever allowed.
  */
 
-const ALLOW_METHODS = 'GET, POST, OPTIONS';
-const ALLOW_HEADERS = 'Content-Type, Authorization, Idempotency-Key';
+const ALLOW_METHODS = 'GET, POST, PATCH, DELETE, OPTIONS';
+const ALLOW_HEADERS = 'Content-Type, Authorization, Idempotency-Key, X-Order-Token, X-Reservation-Token';
 
 export interface CorsDecision {
   /** Headers to add to the response (empty for same-origin / no Origin). */

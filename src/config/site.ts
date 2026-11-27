@@ -36,4 +36,5 @@ export const STORAGE_KEYS = {
   legacyCart: 'aom_cart_v1',
   legacyMinis: 'aom_minis_v1',
   lastOrder: 'aom_last_order_v1',
+  checkoutSession: 'aom_checkout_session_v1',
 } as const;

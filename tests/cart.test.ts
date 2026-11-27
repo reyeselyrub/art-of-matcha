@@ -91,12 +91,12 @@ describe('editing a line', () => {
 
 describe('summary', () => {
   it('derives names and prices from the catalogue', () => {
-    addItem('strawberry-cloud', { ...defaultConfig(strawberry), milk: 'oat' }, 2); // 8.25 x 2
-    addItem('melt-cookie', null, 1); // 3.75
+    addItem('strawberry-cloud', { ...defaultConfig(strawberry), milk: 'oat' }, 2); // 7.75 x 2 = 1550
+    addItem('melt-cookie', null, 1); // 4.50
     const s = summarise(cartStore.get().lines);
     expect(s.count).toBe(3);
-    expect(s.totals.subtotal).toBe(2025);
-    expect(s.totals.tax).toBe(162);
+    expect(s.totals.subtotal).toBe(2000);
+    expect(s.totals.tax).toBe(160);
     expect(s.lines[0].opts).toBe('Oat Milk');
   });
 });
@@ -116,7 +116,7 @@ describe('persistence', () => {
     storage.setItem(STORAGE_KEYS.legacyMinis, JSON.stringify([{ id: 'm1', key, x: 0.1, y: 0.2, z: 1 }]));
     const state = loadCart(storage);
     expect(state.lines.map((l) => [l.pid, l.qty])).toEqual([['strawberry-cloud', 2], ['melt-cookie', 1]]);
-    expect(summarise(state.lines).totals.subtotal).toBe(750 * 2 + 375);
+    expect(summarise(state.lines).totals.subtotal).toBe(700 * 2 + 450);
     expect(state.minis).toHaveLength(3);
     expect(state.minis.find((m) => m.id === 'm1')).toMatchObject({ x: 0.1, y: 0.2 });
     expect(storage.getItem(STORAGE_KEYS.legacyCart)).toBeNull();

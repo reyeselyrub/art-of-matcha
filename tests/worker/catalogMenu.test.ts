@@ -167,7 +167,7 @@ describe('server-side basket validation', () => {
 
   it('defaults missing drink options to the recipe and refuses empty or oversized baskets', async () => {
     const m = menuOf(await importedCatalog());
-    expect(quoteCart(m, [line('vanilla-cloud')]).lines[0].unitPrice).toBe(725);
+    expect(quoteCart(m, [line('vanilla-cloud')]).lines[0].unitPrice).toBe(750);
     expect(quoteCart(m, []).ok).toBe(false);
     expect(quoteCart(m, Array.from({ length: 51 }, () => line('everyday'))).issues[0].line).toBe(-1);
   });
@@ -175,6 +175,6 @@ describe('server-side basket validation', () => {
   it('never trusts a price sent by the browser', async () => {
     const m = menuOf(await importedCatalog());
     const q = quoteCart(m, [{ ...line('everyday'), unitPrice: 1, price: 1 } as any]);
-    expect(q.lines[0].unitPrice).toBe(575);
+    expect(q.lines[0].unitPrice).toBe(650);
   });
 });

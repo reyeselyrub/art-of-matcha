@@ -23,6 +23,28 @@
     "run_worker_first": ["/api", "/api/*"]
   },
   "observability": { "enabled": true },
+  // Periodically retries any Phase 4 transactional notifications whose Worker isolate crashed mid-send
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "kv_namespaces": [
+    {
+      "binding": "CHECKOUT_STORE",
+      "id": "aom-checkout-store-dev"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "RESERVATION_LEDGER",
+        "class_name": "ReservationLedgerDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ReservationLedgerDO"]
+    }
+  ],
   "vars": {
     "APP_ENV": "development",
     "SQUARE_ENVIRONMENT": "sandbox",
@@ -32,10 +54,35 @@
   },
 
   "env": {
-    // ---------- production ----------
+    // ---------- public portfolio demo (stateless, zero secrets, zero payments) ----------
+    // Deploy explicitly only when authorized:
+    //   npm run build:demo && npx wrangler deploy --env demo
+    "demo": {
+      "name": "art-of-matcha-demo",
+      "vars": {
+        "APP_ENV": "production",
+        "PUBLIC_DEMO_MODE": "true",
+        "SQUARE_ENVIRONMENT": "sandbox",
+        "ALLOWED_ORIGINS": ""
+      }
+    },
+
+    // ---------- production (DISABLED — no live payments or credentials configured) ----------
     // "vars" are not inherited between environments, so every variable is listed again.
     "production": {
       "name": "art-of-matcha",
+      "triggers": { "crons": ["*/5 * * * *"] },
+      // LAUNCH BLOCKER: Bind the client's production Cloudflare KV namespace before deploying:
+      //   npx wrangler kv namespace create CHECKOUT_STORE --env production
+      //   "kv_namespaces": [{ "binding": "CHECKOUT_STORE", "id": "<PRODUCTION_KV_ID>" }],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "RESERVATION_LEDGER",
+            "class_name": "ReservationLedgerDO"
+          }
+        ]
+      },
       "vars": {
         "APP_ENV": "production",
         // Production uses the client's live Square account (never the developer Sandbox).
@@ -43,7 +90,7 @@
         // "square: not_configured" and no Square feature is available.
         "SQUARE_ENVIRONMENT": "production",
         // Add the client's domain(s) here if the API is ever called from another origin,
-        // e.g. "https://artofmatcha.com,https://www.artofmatcha.com"
+        // e.g. "https://your-cafe-domain.example,https://www.your-cafe-domain.example"
         "ALLOWED_ORIGINS": ""
       }
     }

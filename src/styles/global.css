@@ -58,3 +58,9 @@ textarea::placeholder {
 .aom-noscrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Keep anchored sections clear of the 72px fixed header */
+section[id],
+article[id] {
+  scroll-margin-top: 88px;
+}

@@ -17,7 +17,7 @@ describe('pickup times', () => {
   });
 
   it('drops options that would be after closing', () => {
-    const late = new Date(2026, 10, 20, 18, 30); // closes 19:00
+    const late = new Date(2026, 10, 20, 17, 30); // closes 18:00 (Spec v1.0)
     expect(pickupOptions(late, PICKUP_CAFE.hours).map((o) => o.value)).toEqual(['As soon as possible', 'In 20 minutes']);
   });
 

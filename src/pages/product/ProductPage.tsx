@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { assets, bgImage } from '../../assets';
 import { SITE } from '../../config/site';
-import { categoryName, findProduct, isDrink, type DrinkProduct, type Product } from '../../data/catalog';
-import { defaultConfig, unitPrice, type DrinkConfig } from '../../domain/drinkConfig';
+import { categoryName, EXTRAS, MILKS, findProduct, isDrink, type DrinkProduct, type Product } from '../../data/catalog';
+import { defaultConfig, type DrinkConfig } from '../../domain/drinkConfig';
 import { formatPrice } from '../../domain/money';
 import { addToBasket } from '../../features/basket/addToBasket';
 import { OptionGroups } from '../../features/customize/OptionGroups';
 import { useDrinkConfig } from '../../features/customize/useDrinkConfig';
-import { useNavigate } from '../../router/Router';
+import { useBackLabel, useGoBack, useNavigate } from '../../router/Router';
 import { paths } from '../../router/routes';
 import { cartStore, updateLineConfig, type CartLine } from '../../store/cart';
+import { liveProductAvailable, liveUnitPrice, useLiveMenu } from '../../store/menu';
 import { openBasket, showToast } from '../../store/ui';
 import { NotFoundPage } from '../NotFoundPage';
 import s from './ProductPage.module.css';
@@ -28,11 +29,15 @@ export function ProductPage({ id, editKey }: { id: string; editKey: string | nul
 
 function ProductView({ product, editing }: { product: Product; editing: CartLine | null }) {
   const navigate = useNavigate();
+  const goBack = useGoBack();
+  const backLabel = useBackLabel();
+  const liveMenu = useLiveMenu();
   const [qty, setQty] = useState(editing?.qty ?? 1);
   const drink: DrinkProduct | null = isDrink(product) ? product : null;
   // pastries have no options; the config is simply unused for them
   const api = useDrinkConfig((): DrinkConfig => editing?.config ?? (drink ? defaultConfig(drink) : { pid: product.id, milk: 'whole', sweet: 'Regular', extras: {} }));
-  const unit = unitPrice(product, drink ? api.config : null);
+  const unit = liveUnitPrice(product, drink ? api.config : null, MILKS, EXTRAS, liveMenu);
+  const available = liveProductAvailable(product.id, liveMenu);
   const photo = assets.productPhoto(product.id);
   const cat = categoryName(product.cat);
 
@@ -40,8 +45,10 @@ function ProductView({ product, editing }: { product: Product; editing: CartLine
     if (editing && drink) {
       const key = updateLineConfig(editing.key, api.config, qty);
       showToast(`${product.name} updated`);
-      navigate(paths.menu());
-      if (key) openBasket(key);
+      goBack(paths.menu());
+      if (key) {
+        window.setTimeout(() => openBasket(key), 40);
+      }
       return;
     }
     addToBasket(product.id, { config: drink ? api.config : null, qty, source });
@@ -51,7 +58,11 @@ function ProductView({ product, editing }: { product: Product; editing: CartLine
     <main className={s.main}>
       <div className={s.inner}>
         <nav className={s.breadcrumb} aria-label="Breadcrumb">
-          <button className={s.crumbLink} onClick={() => navigate(paths.menu())}>Menu</button>
+          <button type="button" className={s.crumbLink} onClick={() => goBack(paths.menu())}>
+            ← Back to {backLabel}
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" className={s.crumbLink} onClick={() => navigate(paths.menu())}>Menu</button>
           <span aria-hidden="true">/</span>
           <span>{cat}</span>
         </nav>
@@ -81,8 +92,16 @@ function ProductView({ product, editing }: { product: Product; editing: CartLine
                 <span className={s.qtyValue} aria-live="polite">{qty}</span>
                 <button className={s.qtyBtn} onClick={() => setQty((q) => Math.min(SITE.maxQtyPerLine, q + 1))} aria-label="Increase quantity">+</button>
               </div>
-              <button className={s.addBtn} onClick={(e) => submit(e.currentTarget)}>
-                <span>{editing ? 'Update Basket' : 'Add to Basket'}</span>
+              <button
+                className={s.addBtn}
+                disabled={!available && !editing}
+                aria-disabled={!available && !editing}
+                style={!available && !editing ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
+                onClick={(e) => {
+                  if (available || editing) submit(e.currentTarget);
+                }}
+              >
+                <span>{!available && !editing ? 'Currently Sold Out' : editing ? 'Update Basket' : 'Add to Basket'}</span>
                 <span aria-live="polite">{formatPrice(unit * qty)}</span>
               </button>
             </div>

@@ -21,27 +21,27 @@ describe('money', () => {
 describe('drink pricing', () => {
   it('uses the base price for the recipe defaults', () => {
     const p = drink('strawberry-cloud');
-    expect(unitPrice(p, defaultConfig(p))).toBe(750);
+    expect(unitPrice(p, defaultConfig(p))).toBe(700);
   });
 
   it('charges plant milk only when it differs from the recipe milk', () => {
     const strawberry = drink('strawberry-cloud');
-    expect(unitPrice(strawberry, { ...defaultConfig(strawberry), milk: 'oat' })).toBe(825);
+    expect(unitPrice(strawberry, { ...defaultConfig(strawberry), milk: 'oat' })).toBe(775);
     const vanilla = drink('vanilla-cloud'); // recipe uses oat milk
-    expect(unitPrice(vanilla, defaultConfig(vanilla))).toBe(725);
-    expect(unitPrice(vanilla, { ...defaultConfig(vanilla), milk: 'whole' })).toBe(725);
-    expect(unitPrice(vanilla, { ...defaultConfig(vanilla), milk: 'almond' })).toBe(800);
+    expect(unitPrice(vanilla, defaultConfig(vanilla))).toBe(750);
+    expect(unitPrice(vanilla, { ...defaultConfig(vanilla), milk: 'whole' })).toBe(750);
+    expect(unitPrice(vanilla, { ...defaultConfig(vanilla), milk: 'almond' })).toBe(825);
   });
 
   it('adds extras, including extra portions of included toppings', () => {
     const p = drink('strawberry-cloud');
     const c = { ...defaultConfig(p), milk: 'oat' as const, extras: { shot: true, sfoam: true } };
-    expect(unitPrice(p, c)).toBe(750 + 75 + 150 + 125);
+    expect(unitPrice(p, c)).toBe(700 + 75 + 150 + 125);
   });
 
   it('pastries ignore configuration', () => {
     const cookie = findProduct('melt-cookie')!;
-    expect(unitPrice(cookie, null)).toBe(375);
+    expect(unitPrice(cookie, null)).toBe(450);
   });
 });
 

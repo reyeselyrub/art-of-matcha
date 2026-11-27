@@ -7,8 +7,11 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && npx wrangler dev",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/verify-build-mode.mjs --pre-standard && tsc --noEmit && vite build && node scripts/verify-build-mode.mjs --expect standard",
+    "build:demo": "node -e \"const { execSync } = require('node:child_process'); execSync('npx tsc --noEmit && npx vite build && node scripts/verify-build-mode.mjs --expect demo', { stdio: 'inherit', env: { ...process.env, AOM_DEMO_BUILD: '1', VITE_PUBLIC_DEMO_MODE: 'true' } })\"",
+    "verify:build": "node scripts/verify-build-mode.mjs --expect standard",
     "preview": "vite preview",
+    "preview:demo": "npx wrangler dev --env demo",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -17,8 +20,21 @@
     "square:check": "node scripts/square-check.mjs",
     "catalog:preview": "node scripts/catalog.mjs preview",
     "catalog:import": "node scripts/catalog.mjs import",
-    "deploy": "npm run build && npx wrangler deploy --env production",
-    "deploy:dev": "npm run build && npx wrangler deploy",
+    "catalog:prices:preview": "node scripts/catalog-price-sync.mjs preview",
+    "catalog:prices:apply": "node scripts/catalog-price-sync.mjs apply",
+    "catalog:prices:verify": "node scripts/verify-synced-prices.mjs",
+    "demo:check": "node scripts/demo-env-check.mjs",
+    "orders:check": "node scripts/orders-check.mjs",
+    "checkout:check": "node scripts/checkout-check.mjs",
+    "notifications:check": "node scripts/notifications-check.mjs",
+    "club:check": "node scripts/club-check.mjs",
+    "reservations:check": "node scripts/reservations-check.mjs",
+    "staff:check": "node scripts/staff-check.mjs",
+    "ops:day": "node scripts/day-in-the-life.mjs",
+    "audit:e2e": "node scripts/e2e-audit.mjs",
+    "deploy": "npm run build && node scripts/verify-build-mode.mjs --expect standard && npx wrangler deploy --env production",
+    "deploy:dev": "npm run build && node scripts/verify-build-mode.mjs --expect standard && npx wrangler deploy",
+    "deploy:demo": "npm run build:demo && node scripts/verify-build-mode.mjs --expect demo && npx wrangler deploy --env demo",
     "preview:cf": "npm run build && npx wrangler dev"
   },
   "dependencies": {
@@ -28,13 +44,13 @@
   "devDependencies": {
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
+    "@vitejs/plugin-react": "^5.2.0",
     "typescript": "~5.6.3",
-    "vite": "^5.4.11",
-    "vitest": "^2.1.8",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
     "wrangler": "^4.166.0"
   },
   "engines": {
-    "node": ">=18.18"
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

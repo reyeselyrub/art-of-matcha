@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { SITE, STORAGE_KEYS } from '../config/site';
-import { findProduct, isDrink, type Product } from '../data/catalog';
-import { lineKey, optionsLabel, sanitizeConfig, unitPrice, type DrinkConfig } from '../domain/drinkConfig';
+import { EXTRAS, MILKS, findProduct, isDrink, type Product } from '../data/catalog';
+import { lineKey, optionsLabel, sanitizeConfig, type DrinkConfig } from '../domain/drinkConfig';
 import { clamp01, syncMinis, topZ, type Mini } from '../domain/minis';
 import { totalsOf, type Cents, type Totals } from '../domain/money';
 import { createStore, useStore } from '../lib/createStore';
 import { local, readJSON, removeKey, writeJSON } from '../lib/storage';
+import { liveUnitPrice, menuStore, type LiveMenuPricing } from './menu';
 
 /**
  * Basket state. Only identities and quantities are stored — names, prices and labels are
@@ -182,10 +183,10 @@ export function moveMini(id: string, x: number, y: number, bringToFront = true):
 
 /* ---------- selectors / hooks ---------- */
 
-export const resolveLine = (l: CartLine): ResolvedLine | null => {
+export const resolveLine = (l: CartLine, pricing: LiveMenuPricing = menuStore.get()): ResolvedLine | null => {
   const product = findProduct(l.pid);
   if (!product) return null;
-  const unit = unitPrice(product, l.config);
+  const unit = liveUnitPrice(product, l.config, MILKS, EXTRAS, pricing);
   return { ...l, product, name: product.name, opts: optionsLabel(product, l.config), unit, lineTotal: unit * l.qty };
 };
 
@@ -195,15 +196,16 @@ export interface CartSummary {
   totals: Totals;
 }
 
-export const summarise = (lines: readonly CartLine[]): CartSummary => {
-  const resolved = lines.map(resolveLine).filter((l): l is ResolvedLine => l !== null);
+export const summarise = (lines: readonly CartLine[], pricing: LiveMenuPricing = menuStore.get()): CartSummary => {
+  const resolved = lines.map((l) => resolveLine(l, pricing)).filter((l): l is ResolvedLine => l !== null);
   const subtotal = resolved.reduce((a, l) => a + l.lineTotal, 0);
   return { lines: resolved, count: resolved.reduce((a, l) => a + l.qty, 0), totals: totalsOf(subtotal) };
 };
 
 export function useCart(): CartSummary {
   const lines = useStore(cartStore, (s) => s.lines);
-  return useMemo(() => summarise(lines), [lines]);
+  const pricing = useStore(menuStore, (s) => s);
+  return useMemo(() => summarise(lines, pricing), [lines, pricing]);
 }
 
 export const useMinis = (): Mini[] => useStore(cartStore, (s) => s.minis);

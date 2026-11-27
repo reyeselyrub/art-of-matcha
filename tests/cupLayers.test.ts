@@ -72,7 +72,7 @@ describe('blueberry extras', () => {
   });
   it('can be added to other drinks', () => {
     const p = drink('everyday');
-    expect(unitPrice(p, { ...defaultConfig(p), extras: { bfoam: true, bpuree: true } })).toBe(575 + 125 + 75);
+    expect(unitPrice(p, { ...defaultConfig(p), extras: { bfoam: true, bpuree: true } })).toBe(650 + 125 + 75);
     expect(optionsLabel(p, { ...defaultConfig(p), extras: { bfoam: true, bpuree: true } })).toBe('Whole Milk · + Blueberry Foam · + Blueberry Purée');
   });
 });

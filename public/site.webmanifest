@@ -1,0 +1,24 @@
+{
+  "name": "Art of Matcha",
+  "short_name": "Art of Matcha",
+  "icons": [
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#FFF9F1",
+  "background_color": "#FFF9F1",
+  "display": "standalone"
+}

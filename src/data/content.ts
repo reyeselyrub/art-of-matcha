@@ -23,15 +23,15 @@ export interface Location {
 
 export const LOCATIONS: readonly Location[] = [
   {
-    id: 'blush', no: 'No. 01', name: 'The Blush House', kind: 'Fictional flagship café', area: 'Blossom District', short: 'Mon–Fri 7–7',
-    desc: 'Our flagship sits on a quiet corner of the Blossom District, where pink awnings and soft morning light set the pace for slow, sweet mornings and very photogenic cups.',
-    hours: [{ d: 'Monday–Friday', t: '7 AM–7 PM' }, { d: 'Saturday–Sunday', t: '8 AM–8 PM' }],
+    id: 'blush', no: 'No. 01', name: 'The Blush House', kind: 'Simulated flagship café', area: 'Fictional Blossom District, Dallas, TX', short: 'Mon–Fri 7–6',
+    desc: 'Our flagship sits on a quiet corner of the Fictional Blossom District in Dallas, where blush-pink interiors, warm wood, and floral details set the pace for slow mornings and handcrafted cups.',
+    hours: [{ d: 'Monday–Friday', t: '7:00 AM–6:00 PM' }, { d: 'Saturday–Sunday', t: '8:00 AM–7:00 PM' }],
     tint: '#F5DDDE', tint2: '#E8B7BC', label: 'lifestyle · the blush house counter', note: 'pink awnings & slow mornings',
   },
   {
-    id: 'greenhouse', no: 'No. 02', name: 'The Greenhouse', kind: 'Fictional garden-inspired café', area: 'Matcha Gardens', short: 'Mon–Fri 8–6',
-    desc: 'Tucked among the potted ferns of Matcha Gardens, a glass-roofed café made for long afternoons, good books, and a second cup you definitely deserve.',
-    hours: [{ d: 'Monday–Friday', t: '8 AM–6 PM' }, { d: 'Saturday–Sunday', t: '9 AM–7 PM' }],
+    id: 'greenhouse', no: 'No. 02', name: 'The Greenhouse', kind: 'Simulated botanical café', area: 'Fictional Garden District, Dallas, TX', short: 'Mon–Fri 7:30–5:30',
+    desc: 'Tucked among the greenery of the Fictional Garden District in Dallas, a botanical café of natural materials and soft green light made for long afternoons and a second cup you definitely deserve.',
+    hours: [{ d: 'Monday–Friday', t: '7:30 AM–5:30 PM' }, { d: 'Saturday–Sunday', t: '8:00 AM–6:00 PM' }],
     tint: '#DDE5C9', tint2: '#F5DDDE', label: 'lifestyle · greenhouse glass roof', note: 'ferns, glass & second cups',
   },
 ];
@@ -54,9 +54,9 @@ export const HERO_CAPTIONS: readonly string[] = ['', 'creamy milk', 'ice, lots o
 
 export const HERO_STAGES: readonly string[] = ['Empty cup', 'Creamy milk', 'Ice', 'Matcha', 'Strawberry cold foam', 'Obsession'];
 
-/** Pickup café used by the demo checkout (hours match the footer). */
+/** Pickup café used by the demo checkout (hours match The Blush House simulation). */
 export const PICKUP_CAFE = {
-  name: 'Art of Matcha · Demo Café',
+  name: 'Art of Matcha · Simulated Café',
   /** [openHour, closeHour] in 24h local time; index 0 = Sunday */
-  hours: [[8, 20], [7, 19], [7, 19], [7, 19], [7, 19], [7, 19], [8, 20]] as ReadonlyArray<readonly [number, number]>,
+  hours: [[8, 19], [7, 18], [7, 18], [7, 18], [7, 18], [7, 18], [8, 19]] as ReadonlyArray<readonly [number, number]>,
 };

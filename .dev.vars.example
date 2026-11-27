@@ -11,3 +11,55 @@ SQUARE_LOCATION_ID=
 # Protects GET /api/dev/square (development only). Use a long random value, e.g.:
 #   node -e "console.log(crypto.randomUUID() + crypto.randomUUID())"
 DIAGNOSTICS_TOKEN=
+
+# Square webhook verification (Phase 3):
+#   SQUARE_WEBHOOK_SIGNATURE_KEY      → from Square Developer Console → Webhooks → Subscriptions
+#   SQUARE_WEBHOOK_NOTIFICATION_URL   → exact registered webhook URL (e.g. https://your-cafe-domain.example/api/webhooks/square)
+SQUARE_WEBHOOK_SIGNATURE_KEY=
+SQUARE_WEBHOOK_NOTIFICATION_URL=
+
+# Transactional customer email notifications (Phase 4):
+#   EMAIL_MODE      → "sandbox_sink" (default in Sandbox; never emails real customers) | "resend" | "disabled"
+#   RESEND_API_KEY  → Resend secret API key (re_...) when EMAIL_MODE=resend
+#   EMAIL_FROM      → Verified sender identity (e.g. "Art of Matcha <orders@your-cafe-domain.example>")
+#   EMAIL_REPLY_TO  → Café contact email (e.g. "hello@your-cafe-domain.example")
+EMAIL_MODE=sandbox_sink
+RESEND_API_KEY=
+RESEND_AUDIENCE_ID=
+EMAIL_FROM=
+EMAIL_REPLY_TO=hello@artofmatcha.example
+CAFE_MAILING_ADDRESS=
+
+# Optional bot protection (Phase 5): Cloudflare Turnstile secret key
+TURNSTILE_SECRET_KEY=
+
+# Table Reservations (Phase 6):
+#   STAFF_API_TOKEN          → Secret Bearer token protecting /api/staff/reservations/* owner endpoints
+#   RESERVATIONS_MODE        → "custom_do" (default, Cloudflare Durable Object SQLite) | "external_provider" | "disabled"
+#   RESERVATION_POLICIES_JSON → Owner-approved location/table/provider JSON (required for production activation)
+STAFF_API_TOKEN=
+RESERVATIONS_MODE=custom_do
+RESERVATION_POLICIES_JSON=
+
+# Café Locations & Google Maps Directions (Phase 7):
+#   CAFE_LOCATIONS_JSON → Owner-approved JSON array of real café addresses / Google Maps Place IDs,
+#   hours, and contact details (see docs/PRE_LAUNCH_AUDIT.md). Leave empty until owner approves.
+#   CAFE_CONTACT_JSON   → Optional owner-approved support email / phone / social links JSON.
+CAFE_LOCATIONS_JSON=
+CAFE_CONTACT_JSON=
+
+# Staff Reservation Dashboard — Cloudflare Access Zero Trust (Production Preparation 1):
+#   CF_ACCESS_TEAM_DOMAIN    → e.g. artofmatcha.cloudflareaccess.com
+#   CF_ACCESS_AUD            → Application Audience (AUD) tag from Cloudflare Zero Trust → Access → Applications
+#   STAFF_OWNER_EMAILS       → Comma-separated owner emails (full administrative access, settings, exports)
+#   STAFF_MANAGER_EMAILS     → Comma-separated café manager emails (daily ops, blocked dates, audit log)
+#   STAFF_SHIFT_LEAD_EMAILS  → Comma-separated shift lead emails (daily bookings & status updates)
+#   STAFF_HOST_EMAILS        → Comma-separated host emails (daily bookings & status updates)
+#   STAFF_BARISTA_EMAILS     → Comma-separated barista emails (read-only schedule & pickup operations)
+CF_ACCESS_TEAM_DOMAIN=
+CF_ACCESS_AUD=
+STAFF_OWNER_EMAILS=
+STAFF_MANAGER_EMAILS=
+STAFF_SHIFT_LEAD_EMAILS=
+STAFF_HOST_EMAILS=
+STAFF_BARISTA_EMAILS=

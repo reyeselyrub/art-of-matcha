@@ -89,17 +89,17 @@ const drink = (p: Omit<DrinkProduct, 'type' | 'badge' | 'flavor' | 'includes'> &
 const pastry = (p: Omit<PastryProduct, 'type' | 'badge' | 'flavor'>): PastryProduct => ({ type: 'pastry', badge: '', flavor: '', ...p });
 
 export const PRODUCTS: readonly Product[] = [
-  drink({ id: 'strawberry-cloud', cat: 'cloud', name: 'Strawberry Cloud Matcha', price: 750, badge: 'Bestseller', desc: 'Ceremonial-style matcha, creamy milk, strawberry purée, and fluffy strawberry cold foam.', flavor: 'Sweet · Creamy · Fruity', tint: '#E8B7BC', foam: '#EFC3C7', baseMilk: 'whole', includes: ['sfoam', 'puree'] }),
+  drink({ id: 'strawberry-cloud', cat: 'cloud', name: 'Strawberry Cloud Matcha', price: 700, badge: 'Bestseller', desc: 'Ceremonial-style matcha, creamy milk, strawberry purée, and fluffy strawberry cold foam.', flavor: 'Sweet · Creamy · Fruity', tint: '#E8B7BC', foam: '#EFC3C7', baseMilk: 'whole', includes: ['sfoam', 'puree'] }),
   drink({ id: 'blueberry-dream', cat: 'cloud', name: 'Blueberry Dream Matcha', price: 775, badge: 'New', desc: 'Vibrant matcha layered with silky milk, blueberry compote, and delicate blueberry cold foam.', flavor: 'Fruity · Smooth · Dreamy', tint: '#D5D0E8', foam: '#D3CCE8', baseMilk: 'whole', includes: ['bfoam', 'bpuree'] }),
-  drink({ id: 'vanilla-cloud', cat: 'cloud', name: 'Vanilla Cloud Matcha', price: 725, desc: 'Rich matcha, creamy oat milk, Madagascar vanilla, and a pillow-soft vanilla cold foam.', flavor: 'Soft · Sweet · Comforting', tint: '#F1E6CF', foam: '#F5EAD2', baseMilk: 'oat', includes: ['vfoam'] }),
-  drink({ id: 'everyday', cat: 'classics', name: 'The Everyday Matcha', price: 575, desc: 'Classic iced matcha with your choice of milk.', tint: '#DDE5C9', baseMilk: 'whole' }),
-  drink({ id: 'honey-glow', cat: 'classics', name: 'Honey Glow Matcha', price: 625, desc: 'Matcha sweetened with golden honey.', tint: '#EEDFB8', baseMilk: 'whole' }),
-  drink({ id: 'coconut-kiss', cat: 'classics', name: 'Coconut Kiss', price: 675, desc: 'Matcha with coconut milk and tropical sweetness.', tint: '#EDE8DC', baseMilk: 'coconut' }),
-  drink({ id: 'dirty-little', cat: 'classics', name: 'Dirty Little Matcha', price: 700, desc: 'Matcha latte with a bold espresso shot.', tint: '#DCCAB8', baseMilk: 'whole' }),
-  pastry({ id: 'melt-cookie', cat: 'sweets', name: 'Matcha Melt Cookie', price: 375, desc: 'Soft matcha cookie filled with white chocolate chunks.', tint: '#DDE5C9' }),
+  drink({ id: 'vanilla-cloud', cat: 'cloud', name: 'Vanilla Cloud Matcha', price: 750, desc: 'Rich matcha, creamy oat milk, Madagascar vanilla, and a pillow-soft vanilla cold foam.', flavor: 'Soft · Sweet · Comforting', tint: '#F1E6CF', foam: '#F5EAD2', baseMilk: 'oat', includes: ['vfoam'] }),
+  drink({ id: 'everyday', cat: 'classics', name: 'The Everyday Matcha', price: 650, desc: 'Classic iced matcha with your choice of milk.', tint: '#DDE5C9', baseMilk: 'whole' }),
+  drink({ id: 'honey-glow', cat: 'classics', name: 'Honey Glow Matcha', price: 725, desc: 'Matcha sweetened with golden honey.', tint: '#EEDFB8', baseMilk: 'whole' }),
+  drink({ id: 'coconut-kiss', cat: 'classics', name: 'Coconut Kiss', price: 750, desc: 'Matcha with coconut milk and tropical sweetness.', tint: '#EDE8DC', baseMilk: 'coconut' }),
+  drink({ id: 'dirty-little', cat: 'classics', name: 'Dirty Little Matcha', price: 800, desc: 'Matcha latte with a bold espresso shot.', tint: '#DCCAB8', baseMilk: 'whole' }),
+  pastry({ id: 'melt-cookie', cat: 'sweets', name: 'Matcha Melt Cookie', price: 450, desc: 'Soft matcha cookie filled with white chocolate chunks.', tint: '#DDE5C9' }),
   pastry({ id: 'strawberry-mochi', cat: 'sweets', name: 'Strawberry Mochi', price: 450, desc: 'Soft mochi with strawberry cream filling.', tint: '#F0C8CC' }),
   pastry({ id: 'matcha-cheesecake', cat: 'sweets', name: 'Matcha Cheesecake', price: 650, desc: 'Velvety matcha cheesecake on a buttery crust.', tint: '#E3E9D2' }),
-  pastry({ id: 'pink-croissant', cat: 'sweets', name: 'Pink Cloud Croissant', price: 525, desc: 'Flaky croissant filled with sweet strawberry cream.', tint: '#EFDCC2' }),
+  pastry({ id: 'pink-croissant', cat: 'sweets', name: 'Pink Cloud Croissant', price: 600, desc: 'Flaky croissant filled with sweet strawberry cream.', tint: '#EFDCC2' }),
 ];
 
 const byIdMap = new Map(PRODUCTS.map((p) => [p.id, p]));

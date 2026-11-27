@@ -1,0 +1,26 @@
+.contact { padding:clamp(64px,8vw,112px) 0;background:var(--aom-blush);border-top:1px solid rgba(48,43,40,.08);scroll-margin-top:84px }
+.inner { max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:clamp(28px,4vw,48px) }
+.head { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 48px }
+.eyebrow { margin:0 0 12px;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--aom-matcha);font-weight:600 }
+.title { margin:0;font-family:var(--aom-font-display);font-weight:500;font-size:clamp(40px,5vw,76px);line-height:.94;letter-spacing:-.025em }
+.accent { font-weight:400;color:var(--aom-matcha) }
+.headRight { flex:0 1 440px;display:flex;flex-direction:column;align-items:flex-start;gap:10px }
+.demoBadge { display:inline-block;padding:5px 12px;border-radius:999px;background:var(--aom-cream);border:1px solid rgba(52,71,44,.22);color:var(--aom-matcha);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600 }
+.lede { margin:0;font-size:15px;line-height:1.6;color:rgba(48,43,40,.84);text-wrap:pretty }
+.grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px }
+.card { background:var(--aom-cream);border-radius:24px;padding:24px;border:1px solid rgba(48,43,40,.08);display:flex;flex-direction:column;gap:10px }
+.cardLabel { margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--aom-matcha);font-weight:600 }
+.cardValue { margin:0;font-family:var(--aom-font-display);font-size:26px;font-weight:500;line-height:1.15;color:var(--aom-ink) }
+.cardValueMuted { margin:0;font-size:16px;font-weight:500;line-height:1.4;color:rgba(48,43,40,.68);word-break:break-word }
+.cardLink { font-size:17px;font-weight:500;color:var(--aom-ink);border-bottom:1px solid rgba(48,43,40,.35);align-self:flex-start;padding-bottom:2px;word-break:break-word }
+.cardLink:hover { color:var(--aom-matcha);border-bottom-color:var(--aom-matcha) }
+.cardNote { margin:0;font-size:13.5px;line-height:1.55;color:rgba(48,43,40,.75) }
+.socialList { list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:10px }
+.socialRow { display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:1px solid rgba(48,43,40,.08) }
+.socialRow:last-child { border-bottom:0;padding-bottom:0 }
+.socialPlatform { font-size:12px;font-weight:600;color:var(--aom-ink) }
+.socialLink { font-size:14px;color:var(--aom-matcha);font-weight:500 }
+.socialDisabled { font-size:13px;color:rgba(48,43,40,.58);cursor:not-allowed }
+.cardActions { margin-top:auto;padding-top:6px }
+.outlineBtn { height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--aom-ink);background:transparent;color:var(--aom-ink);cursor:pointer;font-size:13px;font-weight:500;transition:background .25s,color .25s }
+.outlineBtn:hover { background:var(--aom-ink);color:var(--aom-cream) }

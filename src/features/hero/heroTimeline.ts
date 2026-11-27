@@ -85,6 +85,6 @@ export function applyHero(H: HeroEls, stages: ArrayLike<HTMLElement>, p: number,
   set('ind', { opacity: String(1 - ss(0, 0.05, p)) });
   set('bar', { width: (p * 100).toFixed(2) + '%' });
   Array.from(stages).forEach((n, i) => {
-    n.style.opacity = String(i === stage ? 1 : i < stage ? 0.6 : 0.32);
+    n.style.opacity = String(i === stage ? 1 : i < stage ? 0.85 : 0.72);
   });
 }

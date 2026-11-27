@@ -8,8 +8,10 @@ import { chooseFrames, createFrameSequence, type FrameSequence } from './frameSe
  * Drives the hero from scroll position — forwards when scrolling down, backwards when scrolling up.
  * - Progress follows the scroll with a short smoothing lag (like GSAP's `scrub: 0.6`), so the
  *   animation glides instead of stepping, in both directions.
- * - With frames, the image sequence is scrubbed on the canvas; otherwise the CSS cup animates.
- * - With reduced motion, the finished state is shown immediately.
+ * - With frames, the 235-frame image sequence is scrubbed on a canvas using engagement-gated
+ *   sliding-window progressive loading (zero duplicate Frame 0 fetches, zero unnecessary downloads
+ *   on clicks or breakpoint resizes).
+ * - With reduced motion, only the finished frame is loaded and displayed immediately.
  * Also toggles the solid header once the hero has scrolled past.
  */
 const SMOOTHING = 0.18; // seconds (time constant) — ~95% caught up after 0.55s
@@ -22,39 +24,82 @@ export interface HeroFrameSets {
 export function useHeroScroll(
   sectionRef: RefObject<HTMLElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  frameSets: HeroFrameSets,
+  posterRef: RefObject<HTMLImageElement | null>,
+  loadFrameSets: (() => Promise<HeroFrameSets>) | null,
   reduced: boolean,
   isPhone: boolean,
-  /** re-run setup when the hero's markup changes (e.g. stage list shown/hidden) */
-  layoutKey: unknown,
 ) {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
+    let disposed = false;
     const H: HeroEls = {};
     el.querySelectorAll<HTMLElement>('[data-h]').forEach((n) => {
       const k = n.dataset.h!;
       (H[k] = H[k] ?? []).push(n);
     });
-    const stages = el.querySelectorAll<HTMLElement>('[data-stage]');
+    const getStages = () => el.querySelectorAll<HTMLElement>('[data-stage]');
 
     let seq: FrameSequence | null = null;
+    let seqBooting = false;
+    let heroActive = true;
     const canvas = canvasRef.current;
-    if (frameSets.full.length && canvas) {
-      const urls = chooseFrames(frameSets.full, frameSets.small, canvas.clientWidth, isPhone);
-      const loader = H.loader?.[0];
-      seq = createFrameSequence(urls, canvas, {
-        concurrency: urls === frameSets.full ? 4 : 6,
-        onReady: (pct) => {
-          if (loader) loader.textContent = pct < 100 ? `Loading · ${pct}%` : '';
-        },
+    const scrolledAtMount = window.scrollY > 0;
+    const initialProgress = scrolledAtMount
+      ? clamp01(-el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - window.innerHeight))
+      : 0;
+    let current = reduced ? 1 : initialProgress;
+
+    const ensureSequence = () => {
+      if (seq) {
+        seq.engage();
+        return;
+      }
+      if (seqBooting || disposed || !loadFrameSets || !canvas) return;
+      seqBooting = true;
+      void loadFrameSets().then((frameSets) => {
+        if (disposed || !frameSets.full.length) return;
+        const approxCanvasWidth = isPhone ? 0 : Math.min(620, Math.round(window.innerWidth * 0.44));
+        const { urls } = chooseFrames(frameSets.full, frameSets.small, approxCanvasWidth, isPhone);
+        const loader = H.loader?.[0];
+        seq = createFrameSequence(urls, canvas, {
+          concurrency: 4,
+          singleFrameOnly: reduced,
+          startEngaged: true,
+          initialFrame0: posterRef.current,
+          fetchWindowRadius: isPhone ? 18 : 28,
+          maxResidentFrames: isPhone ? 64 : 0,
+          onReady: (pct) => {
+            if (loader) loader.textContent = pct < 100 ? `Loading · ${pct}%` : '';
+          },
+        });
+        seq.setActive(heroActive);
+        seq.draw(frameAt(current, SITE.heroFrameTimeline));
       });
+    };
+
+    const draw = loadFrameSets ? (p: number) => seq?.draw(frameAt(p, SITE.heroFrameTimeline)) : undefined;
+    const onEngageIntent = () => ensureSequence();
+
+    // Load the 235-frame manifest lazily ONLY on actual scroll intent (scroll / wheel / touchmove),
+    // never on plain clicks/taps (e.g. clicking "Menu") or idle resize at scrollY === 0.
+    if (loadFrameSets && (reduced || initialProgress > 0.005)) {
+      ensureSequence();
+    } else if (loadFrameSets) {
+      window.addEventListener('wheel', onEngageIntent, { passive: true, once: true });
+      window.addEventListener('touchmove', onEngageIntent, { passive: true, once: true });
     }
-    const draw = seq ? (p: number) => seq!.draw(frameAt(p, SITE.heroFrameTimeline)) : undefined;
-    // keep loading frames only while the hero is on (or near) the screen
+
+    // Keep loading frames only while the hero is on (or near) the screen
     const io =
-      seq && 'IntersectionObserver' in window
-        ? new IntersectionObserver(([e]) => seq!.setActive(e.isIntersecting), { rootMargin: '50% 0px' })
+      loadFrameSets && 'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            ([e]) => {
+              heroActive = e.isIntersecting;
+              seq?.setActive(heroActive);
+            },
+            { rootMargin: '50% 0px' },
+          )
         : null;
     io?.observe(el);
 
@@ -68,21 +113,21 @@ export function useHeroScroll(
     };
 
     if (reduced) {
-      applyHero(H, stages, 1, draw);
+      applyHero(H, getStages(), 1, draw);
       updateNav();
       const onScroll = () => updateNav();
       window.addEventListener('scroll', onScroll, { passive: true });
       return () => {
+        disposed = true;
         window.removeEventListener('scroll', onScroll);
         io?.disconnect();
         seq?.dispose();
       };
     }
 
-    let current = target();
     let raf = 0;
     let last = 0;
-    applyHero(H, stages, current, draw);
+    applyHero(H, getStages(), current, draw);
 
     const tick = (t: number) => {
       const dt = last ? Math.min(0.1, (t - last) / 1000) : 1 / 60;
@@ -90,23 +135,32 @@ export function useHeroScroll(
       const goal = target();
       current += (goal - current) * (1 - Math.exp(-dt / SMOOTHING));
       if (Math.abs(goal - current) < 0.0005) current = goal;
-      applyHero(H, stages, current, draw);
+      applyHero(H, getStages(), current, draw);
       raf = current === goal ? 0 : requestAnimationFrame(tick);
       if (!raf) last = 0;
     };
     const onScroll = () => {
       updateNav();
+      if (window.scrollY > 0) ensureSequence();
       if (!raf) raf = requestAnimationFrame(tick);
     };
+    const onResize = () => {
+      updateNav();
+      if (window.scrollY > 0 && !raf) raf = requestAnimationFrame(tick);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    updateNav();
+    window.addEventListener('resize', onResize, { passive: true });
+    if (scrolledAtMount) updateNav();
+    else if (uiStore.get().navSolid) patchUi({ navSolid: false });
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('wheel', onEngageIntent);
+      window.removeEventListener('touchmove', onEngageIntent);
       io?.disconnect();
       seq?.dispose();
     };
-  }, [sectionRef, canvasRef, frameSets, reduced, isPhone, layoutKey]);
+  }, [sectionRef, canvasRef, posterRef, loadFrameSets, reduced, isPhone]);
 }

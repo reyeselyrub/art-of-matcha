@@ -1,17 +1,18 @@
 import { useRef } from 'react';
-import { assets, bgImage } from '../../assets';
 import { SITE } from '../../config/site';
+import { findProduct } from '../../data/catalog';
 import { HERO_STAGES } from '../../data/content';
+import { formatPrice } from '../../domain/money';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useViewportWidth } from '../../hooks/useViewport';
 import { useNavigate } from '../../router/Router';
 import { paths } from '../../router/routes';
+import { useProductPrice } from '../../store/menu';
 import s from './Hero.module.css';
+import { HAS_HERO_SEQUENCE, HERO_POSTER_FULL, HERO_POSTER_SMALL, loadHeroFrameSets } from './heroFrames';
 import { useHeroScroll } from './useHeroScroll';
 
-/** Frame sets are fixed at build time; one stable object keeps the scroll hook from re-initialising. */
-const FRAME_SETS = { full: assets.heroFrames, small: assets.heroFramesSmall };
-const POSTER = assets.heroFramesSmall[0] ?? assets.heroFrames[0];
+const HERO_DRINK = findProduct('strawberry-cloud')!;
 
 /**
  * "Build a Strawberry Cloud Matcha as you scroll".
@@ -20,14 +21,17 @@ const POSTER = assets.heroFramesSmall[0] ?? assets.heroFrames[0];
  */
 export function Hero() {
   const navigate = useNavigate();
+  const heroDrinkPrice = useProductPrice(HERO_DRINK);
   const width = useViewportWidth();
   const reduced = useReducedMotion();
   const mob = width < SITE.mobileBreakpoint;
   const showStages = !mob && width >= SITE.heroStagesMinWidth;
-  const usesSequence = FRAME_SETS.full.length > 0;
+  const usesSequence = HAS_HERO_SEQUENCE;
+  const posterUrl = mob ? HERO_POSTER_SMALL : HERO_POSTER_FULL;
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  useHeroScroll(sectionRef, canvasRef, FRAME_SETS, reduced, mob, showStages);
+  const posterRef = useRef<HTMLImageElement>(null);
+  useHeroScroll(sectionRef, canvasRef, posterRef, usesSequence ? loadHeroFrameSets : null, reduced, mob);
 
   const height = reduced ? '100vh' : `${Math.round(SITE.heroScrollLength * (mob ? 0.75 : 1))}vh`;
 
@@ -45,15 +49,28 @@ export function Hero() {
               <p className={s.script}>ready when you are</p>
               <h2 className={s.headline2}>Meet Your New <em className={s.accent2}>Obsession.</em></h2>
               <p className={s.lede2}>She's sweet. She's creamy. She's a little dramatic.</p>
-              <button className={s.cta} onClick={() => navigate(paths.product('strawberry-cloud'))}>Make It Yours — From $7.50</button>
+              <button className={s.cta} onClick={() => navigate(paths.product('strawberry-cloud'))}>Make It Yours — From {formatPrice(heroDrinkPrice)}</button>
             </div>
           </div>
 
           <div className={s.visual}>
             {usesSequence ? (
               <>
-                {/* first frame as a poster underneath, so the cup is there before the canvas paints */}
-                <div className={s.sequence} style={{ backgroundImage: bgImage(POSTER) }}>
+                {/* LCP-prioritized <img> poster underneath so frame 1 paints instantly with high fetchPriority */}
+                <div className={s.sequence}>
+                  {posterUrl && (
+                    <img
+                      ref={posterRef}
+                      className={s.poster}
+                      src={posterUrl}
+                      alt=""
+                      aria-hidden="true"
+                      width={620}
+                      height={620}
+                      decoding="sync"
+                      {...({ fetchpriority: 'high' } as Record<string, string>)}
+                    />
+                  )}
                   <canvas className={s.canvas} ref={canvasRef} aria-label="Strawberry Cloud Matcha being prepared" role="img" />
                   <p className={s.loader} data-h="loader" aria-hidden="true" />
                 </div>
@@ -90,7 +107,7 @@ export function Hero() {
           {showStages && (
             <ol className={s.stages} aria-label="Preparation stages">
               {HERO_STAGES.map((name, i) => (
-                <li key={name} className={s.stage} data-stage={i} style={{ opacity: i === 0 ? 1 : 0.35 }}>
+                <li key={name} className={s.stage} data-stage={i} style={{ opacity: i === 0 ? 1 : 0.72 }}>
                   <span className={s.stageNo}>{String(i + 1).padStart(2, '0')}</span>
                   <span className={`${s.stageName} ${i === HERO_STAGES.length - 1 ? s.final : ''}`}>{name}</span>
                 </li>

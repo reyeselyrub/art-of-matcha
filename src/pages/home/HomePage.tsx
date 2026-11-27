@@ -3,6 +3,7 @@ import { Hero } from '../../features/hero/Hero';
 import { useScrollEffects } from '../../hooks/useScrollEffects';
 import { Builder } from './Builder';
 import { Club } from './Club';
+import { Contact } from './Contact';
 import { LocationsPreview } from './LocationsPreview';
 import { Newsletter } from './Newsletter';
 import { Reviews } from './Reviews';
@@ -24,6 +25,7 @@ export function HomePage() {
       <Reviews />
       <LocationsPreview />
       <Newsletter />
+      <Contact />
     </main>
   );
 }

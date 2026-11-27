@@ -6,6 +6,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useNavigate } from '../router/Router';
 import { paths } from '../router/routes';
 import { openBasket, patchUi, useUi } from '../store/ui';
+import { liveProductPrice, useLiveMenu } from '../store/menu';
 import account from './AccountPopover.module.css';
 import info from './InfoDialog.module.css';
 import mm from './MobileMenu.module.css';
@@ -96,6 +97,7 @@ export function SearchDialog() {
 
 function SearchPanel() {
   const navigate = useNavigate();
+  const liveMenu = useLiveMenu();
   const [q, setQ] = useState('');
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -140,7 +142,7 @@ function SearchPanel() {
                       <span className={search.name}>{r.name}</span>
                       <span className={search.cat}>{categoryName(r.cat)}</span>
                     </span>
-                    <span className={search.price}>{formatPrice(r.price)}</span>
+                    <span className={search.price}>{formatPrice(liveProductPrice(r, liveMenu))}</span>
                   </button>
                 </li>
               );

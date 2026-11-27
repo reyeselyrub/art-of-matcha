@@ -17,9 +17,9 @@ export interface Logger {
   child(fields: LogFields): Logger;
 }
 
-const SENSITIVE_KEY = /(token|secret|password|passwd|authorization|cookie|api[-_]?key|access[-_]?key|credential|email|phone|card|cvv|address)/i;
-// Square tokens start with EAAA; also mask anything after "Bearer ".
-const SENSITIVE_VALUE = /(Bearer\s+)[^\s"']+|EAAA[A-Za-z0-9_-]{8,}/g;
+const SENSITIVE_KEY = /(token|secret|password|passwd|authorization|cookie|api[-_]?key|access[-_]?key|signature[-_]?key|credential|email|phone|card|cvv|address|customer[-_]?name|display[-_]?name|recipient|buyer|notes?)/i;
+// Square tokens start with EAAA; Resend keys start with re_; also mask anything after "Bearer ".
+const SENSITIVE_VALUE = /(Bearer\s+)[^\s"']+|EAAA[A-Za-z0-9_-]{8,}|re_[A-Za-z0-9_-]{8,}/g;
 
 export function redact(value: unknown, depth = 0): unknown {
   if (depth > 4) return '[truncated]';

@@ -19,8 +19,6 @@ const productFiles = import.meta.glob('./products/*.{jpg,jpeg,png,webp,avif}', {
 const productFocus = import.meta.glob('./products/focus.json', { eager: true, import: 'default' }) as Record<string, Record<string, number>>;
 const locationFiles = import.meta.glob('./locations/*.{jpg,jpeg,png,webp,avif}', { eager: true, query: '?url', import: 'default' }) as UrlMap;
 const storyFiles = import.meta.glob('./story/*.{jpg,jpeg,png,webp,avif}', { eager: true, query: '?url', import: 'default' }) as UrlMap;
-const heroFrameFiles = import.meta.glob('./hero/frames/*.{jpg,jpeg,png,webp,avif}', { eager: true, query: '?url', import: 'default' }) as UrlMap;
-const heroFrameSmFiles = import.meta.glob('./hero/frames-sm/*.{jpg,jpeg,png,webp,avif}', { eager: true, query: '?url', import: 'default' }) as UrlMap;
 
 const stem = (path: string) => path.split('/').pop()!.replace(/\.[^.]+$/, '').toLowerCase();
 const byStem = (files: UrlMap): Map<string, string> => new Map(Object.entries(files).map(([p, url]) => [stem(p), url]));
@@ -29,10 +27,6 @@ const products = byStem(productFiles);
 const locations = byStem(locationFiles);
 const story = byStem(storyFiles);
 const focus: Record<string, number> = Object.values(productFocus)[0] ?? {};
-
-/** Natural sort so frame-2 comes before frame-10. */
-const naturalCompare = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-const ordered = (files: UrlMap) => Object.keys(files).sort(naturalCompare).map((k) => files[k]);
 
 export type PhotoSize = 'card' | 'full';
 
@@ -67,10 +61,6 @@ export const assets = {
     scenePosition(`locations/${name === 'hero' && !locations.get('hero') ? 'blush' : name}`),
   storyPhoto: (name: 'interior' | 'whisk'): string | undefined => story.get(name),
   storyPosition: (name: 'interior' | 'whisk'): string => scenePosition(`story/${name}`),
-  /** Ordered frame URLs for the scroll-controlled hero; empty until frames are added. */
-  heroFrames: ordered(heroFrameFiles),
-  /** Smaller copies of the same frames (same count and order), or empty. */
-  heroFramesSmall: ordered(heroFrameSmFiles),
 };
 
 /** CSS background-image value for an optional photo. */

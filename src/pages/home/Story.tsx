@@ -1,7 +1,5 @@
-import { assets, bgImage } from '../../assets';
+import { assets } from '../../assets';
 import s from './Story.module.css';
-
-const photoStyle = (url: string | undefined, position: string) => (url ? { backgroundImage: bgImage(url), backgroundSize: 'cover', backgroundPosition: position } : undefined);
 
 /** "A Little Green Magic." — brand story with revealing, parallax image collage. */
 export function Story() {
@@ -12,11 +10,33 @@ export function Story() {
       <div className={s.inner}>
         <div className={s.collage}>
           <div className={s.imgLarge} data-reveal="">
-            <div className={s.imgLargeFill} data-parallax="0.06" style={photoStyle(interior, assets.storyPosition('interior'))} />
+            <div className={s.imgLargeFill} data-parallax="0.06">
+              {interior && (
+                <img
+                  src={interior}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: assets.storyPosition('interior'), display: 'block' }}
+                />
+              )}
+            </div>
             {!interior && <span className={s.imgLabel}>café interior · morning light</span>}
           </div>
           <div className={s.imgSmall} data-reveal="">
-            <div className={s.imgSmallFill} data-parallax="-0.05" style={photoStyle(whisk, assets.storyPosition('whisk'))} />
+            <div className={s.imgSmallFill} data-parallax="-0.05">
+              {whisk && (
+                <img
+                  src={whisk}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: assets.storyPosition('whisk'), display: 'block' }}
+                />
+              )}
+            </div>
             {!whisk && <span className={s.imgLabel2}>whisk · close-up</span>}
           </div>
           <p className={s.note} aria-hidden="true">since the first whisk</p>

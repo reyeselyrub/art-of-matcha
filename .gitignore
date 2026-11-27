@@ -1,21 +1,77 @@
-# dependencies & builds (for the upcoming React app)
+# Dependencies & build outputs
 node_modules/
 dist/
 build/
 coverage/
 .vite/
-# env & local
+*.tsbuildinfo
+
+# Environment & local secret files (commit ONLY the *.example templates)
 .env
 .env.*
 !.env.example
-*.log
-.DS_Store
-Thumbs.db
-
-# Cloudflare + local photo originals
-.wrangler/
-# local Worker secrets (the empty template .dev.vars.example is committed)
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
+
+# Cloudflare Wrangler local state, SQLite Durable Objects, KV & diagnostic logs
+.wrangler/
+
+# Raw unoptimized source photography (optimized WebP assets live in src/assets/)
 photos-raw/
+
+# Logs, temporary & local database files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.tmp
+*.bak
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Customer exports & spreadsheet outputs
+*.csv
+*.xlsx
+*.xls
+
+# Private keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Temporary Lighthouse, performance & debugging artifacts
+lighthouse-*.json
+lighthouse-*.html
+lh_*.json
+*.lhr.json
+.lighthouseci/
+cdp_perf*.mjs
+/verify*.mjs
+/tmp_*.mjs
+debug-screenshots/
+
+# IDE, editor & local cache files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+.eslintcache
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local AI / agent tool internal files
+.gemini/
+.antigravity/
+.claude/
+.cursor/

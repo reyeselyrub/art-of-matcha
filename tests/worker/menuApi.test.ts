@@ -21,7 +21,7 @@ describe('GET /api/menu', () => {
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=30');
     expect(body).toMatchObject({ source: 'square', environment: 'sandbox', currency: 'USD', stale: false });
     expect(body.products).toHaveLength(11);
-    expect(body.products[0]).toMatchObject({ id: 'strawberry-cloud', available: true, price: 750 });
+    expect(body.products[0]).toMatchObject({ id: 'strawberry-cloud', available: true, price: 700 });
     expect(text.includes(TEST_TOKEN)).toBe(false);
     const squareCalls = api.calls.length;
     await call('/api/menu');
@@ -80,7 +80,7 @@ describe('POST /api/cart/quote', () => {
     const { call } = setup({ fetch: fakeSquareApi({ objects: await importedCatalog() }).fetch });
     const { res, body } = await call('/api/cart/quote', post({ lines: [{ pid: 'strawberry-cloud', qty: 2, config: { milk: 'oat', sweet: 'Light', extras: { shot: true } } }, { pid: 'melt-cookie', qty: 1 }] }));
     expect(res.status).toBe(200);
-    expect(body).toMatchObject({ ok: true, currency: 'USD', subtotal: 2 * (750 + 75 + 150) + 375, issues: [] });
+    expect(body).toMatchObject({ ok: true, currency: 'USD', subtotal: 2 * (700 + 75 + 150) + 450, issues: [] });
   });
 
   it('returns 422 with issues for invalid lines', async () => {

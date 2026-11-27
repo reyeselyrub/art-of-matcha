@@ -1,5 +1,10 @@
 import { applyImport, PlanChangedError, previewImport } from '../catalog/importer';
 import { clearMenuCache, locationCurrency } from '../catalog/menuService';
+import {
+  applyApprovedPriceSync,
+  previewApprovedPriceSync,
+  PriceSyncIntegrityError,
+} from '../catalog/priceSync';
 import { readJson } from '../http/body';
 import { requireDevAccess } from '../http/devGuard';
 import { ApiError } from '../http/errors';
@@ -51,6 +56,43 @@ export async function catalogImport(ctx: RequestContext): Promise<Response> {
     return json({ ok: true, created: result.created, summary: result.plan.summary, hash: result.plan.hash });
   } catch (e) {
     if (e instanceof PlanChangedError) throw new ApiError(409, 'plan_changed', e.message, { currentHash: e.currentHash });
+    upstream(ctx, e);
+  }
+}
+
+export async function catalogPricesPreview(ctx: RequestContext): Promise<Response> {
+  const { square, locationId } = squareFor(ctx);
+  try {
+    const plan = await previewApprovedPriceSync(square, locationId, await locationCurrency(square, locationId));
+    const { objectsToUpsert, ...rest } = plan;
+    return json({ ...rest, objectsToUpdate: objectsToUpsert.length });
+  } catch (e) {
+    if (e instanceof PriceSyncIntegrityError) {
+      throw new ApiError(409, e.code, e.message, e.details);
+    }
+    upstream(ctx, e);
+  }
+}
+
+export async function catalogPricesApply(ctx: RequestContext): Promise<Response> {
+  const { square, locationId } = squareFor(ctx);
+  const body = await readJson<{ confirm?: unknown }>(ctx.request, 4 * 1024);
+  const confirm = typeof body?.confirm === 'string' ? body.confirm.trim() : '';
+  if (!/^[a-f0-9]{64}$/.test(confirm)) {
+    throw new ApiError(400, 'confirmation_required', 'Pass { "confirm": "<hash>" } with the fresh 64-character hash from the price preview.');
+  }
+  try {
+    const result = await applyApprovedPriceSync(square, locationId, await locationCurrency(square, locationId), confirm);
+    clearMenuCache();
+    ctx.log.info('catalog_price_sync_done', { updatedCount: result.updatedCount, locationId });
+    return json(result);
+  } catch (e) {
+    if (e instanceof PlanChangedError) {
+      throw new ApiError(409, 'plan_changed', e.message, { currentHash: e.currentHash });
+    }
+    if (e instanceof PriceSyncIntegrityError) {
+      throw new ApiError(409, e.code, e.message, e.details);
+    }
     upstream(ctx, e);
   }
 }

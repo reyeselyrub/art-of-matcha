@@ -73,7 +73,7 @@ describe('import preview (plan)', () => {
     expect(p.objects).toHaveLength(0);
     expect(p.priceDifferences.map((e) => [e.key, e.proposedPrice, e.squarePrice])).toEqual([
       ['milk:whole-base:oat', 75, 100],
-      ['variation:everyday:regular', 575, 600],
+      ['variation:everyday:regular', 650, 600],
     ]);
   });
 

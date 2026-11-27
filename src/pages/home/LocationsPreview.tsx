@@ -1,4 +1,4 @@
-import { assets, bgImage } from '../../assets';
+import { assets } from '../../assets';
 import { LOCATIONS } from '../../data/content';
 import { useNavigate } from '../../router/Router';
 import { paths } from '../../router/routes';
@@ -7,7 +7,6 @@ import s from './LocationsPreview.module.css';
 /** "Find Your Little Matcha Corner." — teaser for the Locations page. */
 export function LocationsPreview() {
   const navigate = useNavigate();
-  const go = () => navigate(paths.locations());
   const photo = assets.locationPhoto('hero');
   return (
     <section className={s.locationsPreview} id="locations-preview" aria-labelledby="locp-h">
@@ -19,7 +18,7 @@ export function LocationsPreview() {
           <ul className={s.list}>
             {LOCATIONS.map((l) => (
               <li key={l.id}>
-                <button className={s.row} onClick={go}>
+                <button className={s.row} onClick={() => navigate(paths.locations(l.id))}>
                   <span className={s.rowText}>
                     <span className={s.rowName}>{l.name}</span>
                     <span className={s.rowMeta}>{l.kind} · {l.area} · {l.short}</span>
@@ -29,11 +28,21 @@ export function LocationsPreview() {
               </li>
             ))}
           </ul>
-          <button className={s.outlineBtn} onClick={go}>Visit our locations</button>
+          <button className={s.outlineBtn} onClick={() => navigate(paths.locations())}>Visit our locations</button>
         </div>
         <div className={s.visual}>
           <div className={s.image} data-reveal="">
-            <span className={s.photo} aria-hidden="true" style={{ backgroundImage: bgImage(photo), backgroundPosition: assets.locationPosition('hero') }} />
+            {photo && (
+              <img
+                className={s.photo}
+                src={photo}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: assets.locationPosition('hero'), display: 'block' }}
+              />
+            )}
             {!photo && <span className={s.imgLabel}>lifestyle · window seat at the blush house</span>}
           </div>
           <p className={s.note} aria-hidden="true">save me a seat</p>

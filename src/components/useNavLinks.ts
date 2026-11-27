@@ -17,5 +17,6 @@ export function useNavLinks(): NavLink[] {
     { label: 'Our Story', onClick: () => navigate(paths.home('story')), current: false },
     { label: 'Matcha Club', onClick: () => navigate(paths.home('club')), current: false },
     { label: 'Locations', onClick: () => navigate(paths.locations()), current: route.name === 'locations' },
+    { label: 'Contact', onClick: () => navigate(paths.home('contact')), current: false },
   ];
 }
