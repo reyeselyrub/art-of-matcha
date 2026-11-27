@@ -43,7 +43,17 @@ export function applyHero(H: HeroEls, stages: ArrayLike<HTMLElement>, p: number,
   const foam = ss(0.65, 0.82, p);
   const fin = ss(0.84, 0.95, p);
   const t1 = 1 - ss(0.03, 0.12, p);
+  const intro = 1 - ss(0.015, 0.145, p);
+  const veil = 1 - ss(0.135, 0.18, p);
+  const outro = ss(0.82, 0.96, p);
   const stage = stageAt(p);
+
+  const sticky = one('sticky');
+  if (sticky) {
+    sticky.style.setProperty('--hero-intro', intro.toFixed(4));
+    sticky.style.setProperty('--hero-veil', veil.toFixed(4));
+    sticky.style.setProperty('--hero-outro', outro.toFixed(4));
+  }
 
   if (drawFrames) drawFrames(p);
   else if (one('milk')) {

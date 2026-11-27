@@ -5,8 +5,11 @@
   "type": "module",
   "description": "Art of Matcha — café website (React + Vite) with a Cloudflare Worker API foundation (Square Sandbox).",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "dev:sandbox": "node scripts/dev.mjs --sandbox",
+    "dev:frontend": "vite",
     "dev:api": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && npx wrangler dev",
+    "dev:api:demo": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && npx wrangler dev --env demo",
     "build": "node scripts/verify-build-mode.mjs --pre-standard && tsc --noEmit && vite build && node scripts/verify-build-mode.mjs --expect standard",
     "build:demo": "node -e \"const { execSync } = require('node:child_process'); execSync('npx tsc --noEmit && npx vite build && node scripts/verify-build-mode.mjs --expect demo', { stdio: 'inherit', env: { ...process.env, AOM_DEMO_BUILD: '1', VITE_PUBLIC_DEMO_MODE: 'true' } })\"",
     "verify:build": "node scripts/verify-build-mode.mjs --expect standard",

@@ -49,8 +49,9 @@ Art of Matcha enforces strict isolation across three environments configured in 
 
 | Environment | Commands | Backend & Secrets | Storage & External Calls | `/staff` Behavior |
 |---|---|---|---|---|
-| **Public Portfolio Demo (`env.demo`)** | `npm run build:demo` + `npm run preview:demo` | **0 secrets** (`PUBLIC_DEMO_MODE=true`) | Zero calls to Square or Resend; zero KV/DO writes. Interactive demo state lives strictly in each visitor's browser `sessionStorage` with 30-min idle expiry and 1-click Reset. | Realistic disabled Staff Sign-In Gate + clearly separated **Explore Owner Demo** (fictional owner Sophia Bennett + 4 staff perspectives). Protected `/api/staff/*` routes remain fail-closed (`401`/`403`). |
-| **Local Private Development** | `npm run dev:api` + `npm run dev` | Local `.dev.vars` (git-ignored) with **Square Sandbox** credentials | Real Square Sandbox APIs, local Cloudflare KV, local SQLite Durable Objects, and `EMAIL_MODE=sandbox_sink` (no external emails sent). | Dev-only `HttpOnly` cookie sign-in for all 5 fictional staff roles connected to live Square Sandbox & SQLite DOs. |
+| **Local Demo Dev (Default `npm run dev`)** | `npm ci` + `npm run dev` | **0 secrets** (runs local `env.demo` Worker + Vite together in one terminal) | Zero calls to Square or Resend; zero KV/DO writes. Interactive demo state lives strictly in browser `sessionStorage` with 30-min idle expiry and 1-click Reset. | Realistic disabled Staff Sign-In Gate + clearly separated **Explore Owner Demo** (fictional owner Sophia Bennett + 4 staff perspectives) at `http://localhost:5173/staff`. |
+| **Public Portfolio Demo Build (`env.demo`)** | `npm run build:demo` + `npm run preview:demo` | **0 secrets** (`PUBLIC_DEMO_MODE=true`) | Compiled production demo bundle served directly by Wrangler `env.demo` on `http://127.0.0.1:8787`. | Same isolated Staff Showcase & Owner Demo; protected `/api/staff/*` routes remain fail-closed (`401`/`403`). |
+| **Local Private Development (Square Sandbox)** | `npm run dev:sandbox` *(or `npm run dev:api` + `npm run dev:frontend`)* | Local `.dev.vars` (git-ignored) with **Square Sandbox** credentials | Real Square Sandbox APIs, local Cloudflare KV, local SQLite Durable Objects, and `EMAIL_MODE=sandbox_sink` (no external emails sent). | Dev-only `HttpOnly` cookie sign-in for all 5 fictional staff roles connected to live Square Sandbox & SQLite DOs. |
 | **Production (`env.production`)** | `npm run build` (deploy gated & disabled by default) | Live Square + Cloudflare Access secrets (unconfigured in repo) | Fails closed (`square: not_configured`, placeholder policies rejected) until real verified merchant credentials and KV/Access bindings are provisioned. | Cloudflare Access Zero Trust JWT + mandatory owner MFA. |
 
 Build safety guards (`scripts/verify-build-mode.mjs`) prevent `VITE_PUBLIC_DEMO_MODE=true` from leaking into standard/production builds and prevent standard builds from being mistaken for isolated demo bundles.
@@ -135,24 +136,34 @@ The table below summarizes **Laboratory (Synthetic) Lighthouse** measurements co
 
 Requires **Node.js `^20.19.0` or `>=22.12.0`** (**Node 22 LTS recommended**; see [`.nvmrc`](.nvmrc)).
 
-### 1. Install Dependencies (Fresh Clone)
+### 1. Quick Start — Full App in Demo Mode (Zero Credentials Required)
+Clone the repository and run two commands:
 ```bash
 npm ci
+npm run dev
 ```
+`npm run dev` automatically boots the local Cloudflare Worker API (`http://127.0.0.1:8787`, isolated Demo Mode), waits for `/api/health` readiness, and launches the Vite frontend (`http://localhost:5173`) in one terminal. Press `Ctrl+C` to cleanly stop both processes.
 
-### 2. Local Development (Private Dev + Square Sandbox)
-1. Copy the local secrets template and add your **Square Sandbox** credentials (required only for live Square Sandbox integration):
+- **Customer Storefront:** `http://localhost:5173` (scroll hero, live menu, drink customizer, basket, simulated checkout, table reservations, Matcha Club)
+- **Staff & Owner Dashboard Demo:** `http://localhost:5173/staff` → click **Explore Owner Demo (as Sophia Bennett)**
+
+### 2. Optional — Local Private Development with Square Sandbox
+1. Copy the local secrets template and add your **Square Sandbox** credentials:
    ```bash
    cp .dev.vars.example .dev.vars
    ```
-2. Run the local Cloudflare Worker API (`http://127.0.0.1:8787`) and Vite dev server (`http://localhost:5173`) in two terminals:
+2. Start both services together against your local `.dev.vars`, or run them independently for debugging:
    ```bash
-   npm run dev:api   # Terminal 1 — Cloudflare Worker + KV + SQLite DO
-   npm run dev       # Terminal 2 — React + Vite frontend with /api proxy
+   npm run dev:sandbox   # Single terminal — Private Sandbox Worker + Vite frontend
+
+   # Or run independently in separate terminals for debugging:
+   npm run dev:api       # Private Sandbox Worker only (http://127.0.0.1:8787)
+   npm run dev:api:demo  # Demo Mode Worker only (http://127.0.0.1:8787)
+   npm run dev:frontend  # Vite frontend only (http://localhost:5173)
    ```
 
-### 3. Isolated Public Portfolio Demo (Zero Credentials Required)
-Run the exact portfolio demo experience locally without any `.dev.vars` file or Square account:
+### 3. Compiled Portfolio Demo Preview
+Build and preview the compiled `dist/` portfolio demo bundle served directly by Wrangler:
 ```bash
 npm run build:demo
 npm run preview:demo

@@ -33,11 +33,18 @@ export function Hero() {
   const posterRef = useRef<HTMLImageElement>(null);
   useHeroScroll(sectionRef, canvasRef, posterRef, usesSequence ? loadHeroFrameSets : null, reduced, mob);
 
-  const height = reduced ? '100vh' : `${Math.round(SITE.heroScrollLength * (mob ? 0.75 : 1))}vh`;
+  const sectionStyle = reduced
+    ? undefined
+    : { height: `${Math.round(SITE.heroScrollLength * (mob ? 0.75 : 1))}vh` };
 
   return (
-    <section ref={sectionRef} className={s.hero} aria-label="Build a Strawberry Cloud Matcha as you scroll" style={{ height }}>
-      <div className={s.sticky}>
+    <section
+      ref={sectionRef}
+      className={reduced ? `${s.hero} ${s.heroReduced}` : s.hero}
+      aria-label="Build a Strawberry Cloud Matcha as you scroll"
+      style={sectionStyle}
+    >
+      <div className={s.sticky} data-h="sticky">
         <div className={s.layout}>
           <div className={s.copy}>
             <div className={s.t1} data-h="t1">
@@ -57,7 +64,7 @@ export function Hero() {
             {usesSequence ? (
               <>
                 {/* LCP-prioritized <img> poster underneath so frame 1 paints instantly with high fetchPriority */}
-                <div className={s.sequence}>
+                <div className={s.sequence} data-h="seq">
                   {posterUrl && (
                     <img
                       ref={posterRef}

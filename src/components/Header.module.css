@@ -14,13 +14,20 @@
 .count { min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--aom-pink);font-size:12px;font-weight:600;display:grid;place-items:center }
 .menuBtn { width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center }
 
+/* Mobile wordmark refinement: keep ART OF on one compact line optically centered beside Matcha */
+@media (max-width: 819.98px) {
+  .brand { align-items:center;gap:5px;white-space:nowrap }
+  .artOf { font-size:10.5px;line-height:1;letter-spacing:.18em;margin-right:-.18em;text-transform:uppercase;white-space:nowrap;transform:translateY(1px) }
+  .matcha { font-size:25px;line-height:1 }
+}
+
 /* Very narrow phones (< 360px, e.g. iPhone SE 1st gen): the header content needs ~363px,
    so tighten spacing and scale the wordmark slightly. No change at 360px and wider. */
 @media (max-width: 359.98px) {
   .nav { gap:8px;padding:0 12px }
-  .brand { gap:5px }
-  .artOf { font-size:11px;letter-spacing:.28em }
-  .matcha { font-size:26px }
+  .brand { gap:4px }
+  .artOf { font-size:9.5px;letter-spacing:.14em;margin-right:-.14em }
+  .matcha { font-size:22px }
   .actions { gap:2px }
   .basketBtn { padding:0 11px 0 9px;gap:6px }
 }

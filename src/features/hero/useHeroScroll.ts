@@ -40,6 +40,79 @@ export function useHeroScroll(
     });
     const getStages = () => el.querySelectorAll<HTMLElement>('[data-stage]');
 
+    const stickyEl = H.sticky?.[0];
+    const seqEl = H.seq?.[0];
+    const t1El = H.t1?.[0];
+    const t6El = H.t6?.[0];
+    const indEl = H.ind?.[0];
+    let lastFramedWidth = -1;
+    let lastEndHeight = -1;
+    const syncMobileEndFraming = (vw: number, vh: number, scrollSize: number) => {
+      if (!stickyEl) return;
+      const copyEl = t6El?.parentElement;
+      const t6RestBottom =
+        copyEl && t6El ? copyEl.offsetTop + t6El.offsetTop + t6El.offsetHeight : Math.round(vh * 0.37);
+      // t6 includes 12px bottom padding below the CTA; add modest breathing room before the foam peak (at ~8% of frame)
+      const foamMinY = t6RestBottom + Math.max(8, Math.round(vh * 0.014));
+      const bottomMargin = Math.max(12, Math.round(vh * 0.025));
+      const availEnd = Math.max(180, vh - bottomMargin - foamMinY);
+      // Rim spans ~92% of the square frame → 0.805 * vw places the rim at ~74% of screen width
+      const targetRimSize = vw * 0.805;
+      const maxSizeForHeight = availEnd / 0.92;
+      const endSize = Math.min(scrollSize * 0.88, targetRimSize, maxSizeForHeight);
+      const scale1 = Math.max(0.5, Math.min(0.88, endSize / Math.max(1, scrollSize)));
+      const slack = Math.max(0, availEnd - endSize * 0.92);
+      const foamY = foamMinY + Math.min(56, slack * 0.38);
+      const topEdge1 = foamY - endSize * 0.08;
+      const centerY1 = topEdge1 + endSize / 2;
+      const ty1 = Math.round(centerY1 - vh / 2);
+      stickyEl.style.setProperty('--hero-scale1', scale1.toFixed(4));
+      stickyEl.style.setProperty('--hero-ty1', `${ty1}px`);
+    };
+    const syncMobileIntroFraming = () => {
+      if (!stickyEl) return;
+      if (!isPhone) {
+        stickyEl.style.removeProperty('--hero-scale0');
+        stickyEl.style.removeProperty('--hero-ty0');
+        stickyEl.style.removeProperty('--hero-scale1');
+        stickyEl.style.removeProperty('--hero-ty1');
+        return;
+      }
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const scrollSize = seqEl?.offsetWidth || Math.min(vw * 1.12, vh * 0.84);
+      if (vw !== lastFramedWidth) {
+        lastFramedWidth = vw;
+        const stickyRect = stickyEl.getBoundingClientRect();
+        const t1Bottom = t1El ? t1El.getBoundingClientRect().bottom - stickyRect.top : Math.round(vh * 0.36);
+        const indTop = indEl ? indEl.getBoundingClientRect().top - stickyRect.top : vh - 83;
+        const avail = Math.max(180, indTop - t1Bottom);
+        const initialSize = Math.min(scrollSize * 0.92, vw * 1.02, avail * 1.05);
+        const scale0 = Math.max(0.62, Math.min(0.95, initialSize / Math.max(1, scrollSize)));
+        const bottomEdge0 = Math.min(indTop - 4, t1Bottom + avail * 0.96);
+        const centerY0 = bottomEdge0 - initialSize / 2;
+        const ty0 = Math.round(centerY0 - vh / 2);
+        stickyEl.style.setProperty('--hero-scale0', scale0.toFixed(4));
+        stickyEl.style.setProperty('--hero-ty0', `${ty0}px`);
+        lastEndHeight = vh;
+        syncMobileEndFraming(vw, vh, scrollSize);
+      } else if (vh !== lastEndHeight) {
+        lastEndHeight = vh;
+        syncMobileEndFraming(vw, vh, scrollSize);
+      }
+    };
+    syncMobileIntroFraming();
+    if (isPhone && typeof document !== 'undefined' && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (disposed || !stickyEl) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scrollSize = seqEl?.offsetWidth || Math.min(vw * 1.12, vh * 0.84);
+        lastEndHeight = vh;
+        syncMobileEndFraming(vw, vh, scrollSize);
+      });
+    }
+
     let seq: FrameSequence | null = null;
     let seqBooting = false;
     let heroActive = true;
@@ -145,6 +218,7 @@ export function useHeroScroll(
       if (!raf) raf = requestAnimationFrame(tick);
     };
     const onResize = () => {
+      syncMobileIntroFraming();
       updateNav();
       if (window.scrollY > 0 && !raf) raf = requestAnimationFrame(tick);
     };

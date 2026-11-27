@@ -20,12 +20,23 @@ Requirements: **Node.js 22 LTS recommended** (see `.nvmrc`; supported range `^20
 
 ```bash
 npm ci                       # clean deterministic install from package-lock.json (includes wrangler)
-npm run dev                  # website → http://localhost:5173
+npm run dev                  # starts Worker API (Demo Mode, :8787) + Vite website (:5173) in one terminal
 ```
 
-**Zero-credential Public Portfolio Demo:**
+- Open **`http://localhost:5173`** for the full customer experience and **`http://localhost:5173/staff`** for the Owner & Staff Demo Dashboard (no `.dev.vars` or Square credentials required).
+- `scripts/dev.mjs` automatically waits for `/api/health` readiness before starting Vite and cleanly stops both processes on `Ctrl+C` (Windows, macOS, and Linux).
+
+**Independent commands (for debugging or private Square Sandbox development):**
 ```bash
-npm run build:demo && npm run preview:demo   # isolated demo site + Owner Demo → http://127.0.0.1:8787
+npm run dev:sandbox          # single terminal: private Square Sandbox Worker (.dev.vars) + Vite
+npm run dev:frontend         # Vite frontend only → http://localhost:5173
+npm run dev:api              # private Sandbox Worker only → http://127.0.0.1:8787
+npm run dev:api:demo         # isolated Demo Worker only → http://127.0.0.1:8787
+```
+
+**Compiled Public Portfolio Demo bundle:**
+```bash
+npm run build:demo && npm run preview:demo   # compiled demo site + Owner Demo → http://127.0.0.1:8787
 ```
 
 Other offline commands (no credentials required): `npm test` (26 Vitest 4 suites, 219 tests),
@@ -81,7 +92,7 @@ npm run dev:api        # Worker + API on http://127.0.0.1:8787 (reads .dev.vars)
 
 - `http://127.0.0.1:8787/api/health` should show `"config":"ok","square":"configured"`.
   In development the health check names any missing or invalid variable (never its value).
-- To use the API from the Vite site, run `npm run dev` in a second terminal: Vite proxies `/api` to port 8787.
+- To use the private Sandbox API from the Vite site, run `npm run dev:sandbox` in one terminal, or run `npm run dev:frontend` in a second terminal alongside `npm run dev:api` (Vite proxies `/api` to port 8787).
 - `npm run preview:cf` builds the site and serves the real production bundle + API together on port 8787.
 - Restart `npm run dev:api` after editing `.dev.vars`.
 

@@ -28,18 +28,20 @@ function guardDemoBuildMode(): Plugin {
   };
 }
 
+const apiTarget = process.env.AOM_API_TARGET || 'http://127.0.0.1:8787';
+
 export default defineConfig({
   plugins: [react(), guardDemoBuildMode()],
   css: {
     modules: { localsConvention: 'camelCaseOnly' },
   },
   server: {
-    // `npm run dev` + `npm run dev:api`: browser calls to /api go to the local Worker (wrangler dev).
-    proxy: { '/api': 'http://127.0.0.1:8787' },
+    // Proxies /api calls from Vite to the local Cloudflare Worker (started automatically by `npm run dev`).
+    proxy: { '/api': apiTarget },
   },
   preview: {
-    // `npm run preview` + `npm run dev:api`: keeps /api working when previewing dist/ via Vite.
-    proxy: { '/api': 'http://127.0.0.1:8787' },
+    // Keeps /api working when previewing dist/ via Vite alongside a local Worker.
+    proxy: { '/api': apiTarget },
   },
   test: {
     environment: 'node',
