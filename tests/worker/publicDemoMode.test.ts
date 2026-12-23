@@ -9,9 +9,39 @@ import {
   demoModeStore,
   resetDemoModeForTest,
 } from '../../src/store/demoMode';
+import { buildDemoReservationAvailability } from '../../worker/demo/publicDemo';
 import { loadConfig, squareReady } from '../../worker/env';
 import { createWorker } from '../../worker/index';
+import {
+  buildDefaultSandboxReservationPolicies,
+  getLocalParts,
+  localDateTimeToUtc,
+} from '../../worker/reservations/policy';
 import { devEnv, fakeKvNamespace, TEST_DIAG, TEST_STAFF_TOKEN } from './helpers';
+
+/**
+ * Resolves the first guaranteed open future reservation date (YYYY-MM-DD) within the café's
+ * booking window, respecting its IANA timezone, weekly operating hours, and closed holidays.
+ */
+function findNextOpenDemoDate(now: Date, locationId = 'blush'): string {
+  const policy = buildDefaultSandboxReservationPolicies().find((p) => p.locationId === locationId);
+  if (!policy) throw new Error(`Unknown demo reservation location: ${locationId}`);
+  const todayLocal = getLocalParts(now, policy.timezone).dateStr;
+  const [year, month, day] = todayLocal.split('-').map(Number);
+  const closedSet = new Set(policy.closedDates);
+  const maxDateLocal = getLocalParts(new Date(now.getTime() + policy.maxAdvanceDays * 86_400_000), policy.timezone).dateStr;
+
+  for (let offset = 1; offset <= policy.maxAdvanceDays; offset++) {
+    const dt = new Date(Date.UTC(year, month - 1, day + offset));
+    const candidate = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    if (candidate > maxDateLocal) break;
+    if (closedSet.has(candidate)) continue;
+    const dow = getLocalParts(localDateTimeToUtc(candidate, 12 * 60, policy.timezone), policy.timezone).dayOfWeek;
+    if (!policy.weeklyHours[dow]) continue;
+    return candidate;
+  }
+  throw new Error(`No open reservation date found within ${policy.maxAdvanceDays} days of ${todayLocal}`);
+}
 
 describe('Public Portfolio Demo Mode (PUBLIC_DEMO_MODE=true) — Isolation & Zero Side Effects', () => {
   beforeEach(() => {
@@ -116,12 +146,37 @@ describe('Public Portfolio Demo Mode (PUBLIC_DEMO_MODE=true) — Isolation & Zer
     expect(resLocs.res.status).toBe(200);
     expect(resLocs.body.locations).toHaveLength(2);
 
-    const tomorrow = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
-    const openDate = tomorrow === '2026-11-26' || tomorrow === '2026-12-25' ? '2026-11-28' : tomorrow;
+    const openDate = findNextOpenDemoDate(new Date(), 'blush');
     const avail = await call(`/api/reservations/availability?locationId=blush&date=${openDate}&partySize=2`);
     expect(avail.res.status).toBe(200);
     expect(avail.body.demoMode).toBe(true);
+    expect(avail.body.closed).toBe(false);
     expect(avail.body.slots.length).toBeGreaterThan(0);
+
+    // Deterministic controlled-clock checks: holiday closure, past date, booking window, and future calendar year
+    const dec23 = new Date('2026-12-23T18:00:00.000Z');
+    const christmasAvail = buildDemoReservationAvailability({ locationId: 'blush', date: '2026-12-25', partySize: 2, now: dec23 });
+    expect(christmasAvail.closed).toBe(true);
+    expect(christmasAvail.slots).toHaveLength(0);
+
+    const pastAvail = buildDemoReservationAvailability({ locationId: 'blush', date: '2026-11-28', partySize: 2, now: dec23 });
+    expect(pastAvail.closed).toBe(true);
+    expect(pastAvail.slots).toHaveLength(0);
+
+    const farFutureAvail = buildDemoReservationAvailability({ locationId: 'blush', date: '2027-03-01', partySize: 2, now: dec23 });
+    expect(farFutureAvail.closed).toBe(true);
+    expect(farFutureAvail.slots).toHaveLength(0);
+
+    const dec26Date = findNextOpenDemoDate(dec23, 'blush');
+    const dec26Avail = buildDemoReservationAvailability({ locationId: 'blush', date: dec26Date, partySize: 2, now: dec23 });
+    expect(dec26Avail.closed).toBe(false);
+    expect(dec26Avail.slots.length).toBeGreaterThan(0);
+
+    const year2028 = new Date('2028-06-15T18:00:00.000Z');
+    const open2028Date = findNextOpenDemoDate(year2028, 'blush');
+    const avail2028 = buildDemoReservationAvailability({ locationId: 'blush', date: open2028Date, partySize: 2, now: year2028 });
+    expect(avail2028.closed).toBe(false);
+    expect(avail2028.slots.length).toBeGreaterThan(0);
 
     // Club signup validates input and previews locally with ZERO email or Square side effects
     const badClub = await call('/api/club/subscribe', {

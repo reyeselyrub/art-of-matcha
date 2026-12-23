@@ -68,11 +68,36 @@ assert(locs.res.status === 200 && locs.body?.allAddressesApproved === false && l
 const pickup = await callJson('/api/pickup/config?locationId=blush&itemCount=2');
 assert(pickup.res.status === 200 && pickup.body?.demoMode === true, 'Demo pickup config must succeed', pickup.body);
 
-const resDate = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
-const safeDate = resDate === '2026-11-26' || resDate === '2026-12-25' ? '2026-11-28' : resDate;
-const avail = await callJson(`/api/reservations/availability?locationId=blush&date=${safeDate}&partySize=2`);
-assert(avail.res.status === 200 && avail.body?.demoMode === true && avail.body.slots.length > 0, 'Demo reservation availability must return stateless slots', avail.body);
-console.log(`✓ 3. Locations (directions disabled), Pickup config, and Stateless Reservation availability (${avail.body.slots.length} slots) passed`);
+const resLocs = await callJson('/api/reservations/locations');
+const blushLoc = resLocs.body?.locations?.find((l) => l.locationId === 'blush');
+assert(resLocs.res.status === 200 && blushLoc, 'Demo reservation locations must include blush', resLocs.body);
+
+const cafeTz = blushLoc.timezone || 'America/Chicago';
+const maxAdvanceDays = Number(blushLoc.maxAdvanceDays) || 30;
+const todayInTz = new Intl.DateTimeFormat('en-CA', {
+  timeZone: cafeTz,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).format(new Date());
+const [baseY, baseM, baseD] = todayInTz.split('-').map(Number);
+
+let avail = null;
+let checkedDate = null;
+const maxProbeDays = Math.min(14, maxAdvanceDays);
+for (let offset = 1; offset <= maxProbeDays; offset++) {
+  const dt = new Date(Date.UTC(baseY, baseM - 1, baseD + offset));
+  const candidate = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+  const probe = await callJson(`/api/reservations/availability?locationId=blush&date=${candidate}&partySize=2`);
+  assert(probe.res.status === 200 && probe.body?.demoMode === true, `Demo reservation availability failed for ${candidate}`, probe.body);
+  if (!probe.body.closed && Array.isArray(probe.body.slots) && probe.body.slots.length > 0) {
+    avail = probe;
+    checkedDate = candidate;
+    break;
+  }
+}
+assert(avail && checkedDate, `No open demo reservation date with slots found within ${maxProbeDays} days of ${todayInTz} (${cafeTz})`);
+console.log(`✓ 3. Locations (directions disabled), Pickup config, and Stateless Reservation availability (${avail.body.slots.length} slots on ${checkedDate}) passed`);
 
 // 4. Hard-blocked mutating commerce / reservation / webhook endpoints (403)
 for (const [method, path] of [
