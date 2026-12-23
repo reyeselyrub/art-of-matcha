@@ -29,6 +29,7 @@ function guardDemoBuildMode(): Plugin {
 }
 
 const apiTarget = process.env.AOM_API_TARGET || 'http://127.0.0.1:8787';
+const devHost = process.env.VITE_DEV_HOST || undefined;
 
 export default defineConfig({
   plugins: [react(), guardDemoBuildMode()],
@@ -37,6 +38,8 @@ export default defineConfig({
   },
   server: {
     // Proxies /api calls from Vite to the local Cloudflare Worker (started automatically by `npm run dev`).
+    // Bind to localhost by default; set VITE_DEV_HOST=0.0.0.0 explicitly for LAN device testing.
+    ...(devHost ? { host: devHost } : {}),
     proxy: { '/api': apiTarget },
   },
   preview: {
