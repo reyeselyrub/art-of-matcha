@@ -9,14 +9,17 @@
 .toggle { width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,249,241,.14);color:var(--aom-cream);cursor:pointer;display:grid;place-items:center }
 .chevron { transition:transform .3s }
 
-/* basket size: 230px desktop, 180px mobile, 160px on short screens */
-.basket { width:230px }
+/* basket size: enlarged so draggable treat illustrations are prominent and touch-friendly */
+.basket { width:268px }
+@media (max-width: 1024px) {
+  .basket { width:244px }
+}
 @media (max-width: 819.98px) {
   .zone { flex-direction:column }
-  .basket { width:180px }
+  .basket { width:212px }
 }
 @media (max-height: 719.98px) {
-  .basket { width:160px }
+  .basket { width:192px }
 }
 
 /* keyframes from the approved design (scoped to this module) */

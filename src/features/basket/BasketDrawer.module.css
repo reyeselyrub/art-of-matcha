@@ -22,9 +22,9 @@
 .count { font-size:13px }
 .browse { align-self:flex-start;height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--aom-matcha);color:var(--aom-cream);cursor:pointer;font-size:14px;font-weight:500 }
 .list { list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px }
-.row { display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px;border-radius:20px;transition:background .3s }
-.thumb { position:relative;width:64px;height:64px;border-radius:16px;border:0;padding:0;cursor:pointer;background:var(--aom-blush) }
-.thumbArt { position:absolute;inset:6%;display:block }
+.row { display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:14px;border-radius:20px;transition:background .3s }
+.thumb { position:relative;width:76px;height:76px;border-radius:18px;border:0;padding:0;cursor:pointer;background:var(--aom-blush) }
+.thumbArt { position:absolute;inset:4%;display:block }
 .rowBody { display:flex;flex-direction:column;gap:6px;min-width:0 }
 .rowTop { display:flex;justify-content:space-between;gap:12px;align-items:baseline }
 .rowName { background:none;border:0;padding:0;cursor:pointer;text-align:left;font-family:var(--aom-font-display);font-weight:500;font-size:22px;line-height:1.1 }

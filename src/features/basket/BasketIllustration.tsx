@@ -9,7 +9,7 @@ import { miniDepth, miniKeyDown, miniLeft, miniPointerDown, miniTop } from './mi
 /** Most illustrations drawn at once; the rest are listed in the order. */
 export const MAX_VISIBLE_MINIS = 24;
 
-const miniSize = (n: number) => (n <= 3 ? '30%' : n <= 6 ? '25%' : n <= 10 ? '20%' : n <= 16 ? '16%' : '13%');
+const miniSize = (n: number) => (n <= 3 ? '40%' : n <= 6 ? '34%' : n <= 10 ? '28%' : n <= 16 ? '23%' : '19%');
 
 interface Props {
   variant: 'big' | 'dock';

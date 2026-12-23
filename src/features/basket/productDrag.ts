@@ -24,8 +24,6 @@ interface DragSession {
 }
 
 const START_THRESHOLD = 6; // px before a press becomes a drag
-const GHOST_HALF_W = 48;
-const GHOST_OFFSET_Y = 60;
 
 let session: DragSession | null = null;
 let suppressClick = false;
@@ -34,7 +32,7 @@ export const ghost: { el: HTMLElement | null } = { el: null };
 /** Click handlers call this so a drag doesn't also count as a click. */
 export const wasDragging = () => suppressClick;
 
-const ghostTransform = (x: number, y: number) => `translate(${x - GHOST_HALF_W}px,${y - GHOST_OFFSET_Y}px)`;
+const ghostTransform = (x: number, y: number) => `translate3d(${x}px,${y}px,0) translate(-50%,-62%)`;
 
 export function startProductDrag(e: ReactPointerEvent<HTMLElement>, pid: string, source: 'img' | 'handle') {
   if (e.button) return;
@@ -104,7 +102,7 @@ function onUp(e: PointerEvent) {
     if (instant) finish();
     else
       g.animate(
-        [{ transform: g.style.transform, opacity: 1 }, { transform: `translate(${d.x - GHOST_HALF_W}px,${d.y - 24}px) scale(.35)`, opacity: 0 }],
+        [{ transform: g.style.transform, opacity: 1 }, { transform: `translate3d(${d.x}px,${d.y + 36}px,0) translate(-50%,-62%) scale(.35)`, opacity: 0 }],
         { duration: 220, easing: 'ease-in', fill: 'forwards' },
       ).onfinish = finish;
   } else if (instant) {

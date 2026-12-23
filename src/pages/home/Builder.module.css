@@ -17,8 +17,8 @@
 .controls { display:flex;flex-direction:column;gap:36px }
 .group { border:0;padding:0;margin:0 }
 .legend { padding:0;margin-bottom:14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600 }
-.chips { display:flex;flex-wrap:wrap;gap:8px }
-.chip { height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font-size:14px;transition:all .25s }
+.chips { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px }
+.chip { min-height:48px;padding:10px 14px;border-radius:999px;cursor:pointer;font-size:13.5px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;transition:all .25s }
 
 /* Reset — a light pill in the preview card's corner, styled like the section's other outline controls */
 .reset { position:absolute;top:18px;right:18px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px 0 11px;border-radius:999px;border:1px solid rgba(48,43,40,.25);background:transparent;color:var(--aom-ink);font-size:12.5px;letter-spacing:.02em;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s,color .25s }
@@ -28,4 +28,8 @@
 /* On phones the section is one column: let the preview scroll with the page so it never covers the options */
 @media (max-width: 819.98px) {
   .previewCard { position:relative;top:auto }
+}
+
+@media (max-width: 359.98px) {
+  .chips { grid-template-columns:1fr }
 }

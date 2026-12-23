@@ -4,7 +4,7 @@ import { findProduct } from '../../data/catalog';
 import { HERO_STAGES } from '../../data/content';
 import { formatPrice } from '../../domain/money';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { useViewportWidth } from '../../hooks/useViewport';
+import { useViewportHeight, useViewportWidth } from '../../hooks/useViewport';
 import { useNavigate } from '../../router/Router';
 import { paths } from '../../router/routes';
 import { useProductPrice } from '../../store/menu';
@@ -23,19 +23,22 @@ export function Hero() {
   const navigate = useNavigate();
   const heroDrinkPrice = useProductPrice(HERO_DRINK);
   const width = useViewportWidth();
+  const height = useViewportHeight();
   const reduced = useReducedMotion();
-  const mob = width < SITE.mobileBreakpoint;
-  const showStages = !mob && width >= SITE.heroStagesMinWidth;
+  const isPhone = width < 768;
+  const isTabletPortrait = width >= 768 && width <= 1100 && height > width;
+  const layoutMode = isPhone ? 'phone' : isTabletPortrait ? 'tablet-portrait' : 'split';
+  const showStages = layoutMode === 'split' && width >= SITE.heroStagesMinWidth;
   const usesSequence = HAS_HERO_SEQUENCE;
-  const posterUrl = mob ? HERO_POSTER_SMALL : HERO_POSTER_FULL;
+  const posterUrl = isPhone ? HERO_POSTER_SMALL : HERO_POSTER_FULL;
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const posterRef = useRef<HTMLImageElement>(null);
-  useHeroScroll(sectionRef, canvasRef, posterRef, usesSequence ? loadHeroFrameSets : null, reduced, mob);
+  useHeroScroll(sectionRef, canvasRef, posterRef, usesSequence ? loadHeroFrameSets : null, reduced, layoutMode);
 
   const sectionStyle = reduced
     ? undefined
-    : { height: `${Math.round(SITE.heroScrollLength * (mob ? 0.75 : 1))}vh` };
+    : { height: `${Math.round(SITE.heroScrollLength * (isPhone ? 0.75 : isTabletPortrait ? 0.85 : 1))}vh` };
 
   return (
     <section

@@ -1,8 +1,8 @@
 .header { position:fixed;top:0;left:0;right:0;z-index:100;transition:background .45s ease,border-color .45s ease }
 .nav { max-width:1440px;margin:0 auto;height:72px;padding:0 clamp(16px,4vw,56px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px }
-.brand { justify-self:start;background:none;border:0;padding:6px 0;cursor:pointer;display:flex;align-items:baseline;gap:7px;color:var(--aom-ink) }
-.artOf { font-size:12.5px;letter-spacing:.34em;font-weight:600 }
-.matcha { font-family:var(--aom-font-display);font-style:italic;font-size:30px;font-weight:500;line-height:1;color:var(--aom-matcha) }
+.brand { justify-self:start;background:none;border:0;padding:6px 0;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--aom-ink) }
+.artOf { font-size:12px;line-height:1.18;letter-spacing:.3em;margin-right:-.3em;font-weight:600;text-align:left;transform:translateY(1px) }
+.matcha { font-family:var(--aom-font-display);font-style:italic;font-size:30px;font-weight:500;line-height:1;color:var(--aom-matcha);transform:translateY(-1px) }
 .links { display:flex;gap:clamp(18px,2.6vw,40px) }
 .link { background:none;border:0;cursor:pointer;padding:8px 0;font-size:14px;letter-spacing:.02em;color:var(--aom-ink);transition:border-color .3s }
 .link:hover { border-bottom-color:var(--aom-ink) !important }
@@ -16,9 +16,9 @@
 
 /* Mobile wordmark refinement: keep ART OF on one compact line optically centered beside Matcha */
 @media (max-width: 819.98px) {
-  .brand { align-items:center;gap:5px;white-space:nowrap }
+  .brand { align-items:center;gap:6px;white-space:nowrap }
   .artOf { font-size:10.5px;line-height:1;letter-spacing:.18em;margin-right:-.18em;text-transform:uppercase;white-space:nowrap;transform:translateY(1px) }
-  .matcha { font-size:25px;line-height:1 }
+  .matcha { font-size:25px;line-height:1;transform:translateY(-1px) }
 }
 
 /* Very narrow phones (< 360px, e.g. iPhone SE 1st gen): the header content needs ~363px,
