@@ -40,8 +40,10 @@ npm run build:demo && npm run preview:demo   # compiled demo site + Owner Demo â
 ```
 
 Other offline commands (no credentials required): `npm test` (26 Vitest 4 suites, 219 tests),
-`npm run typecheck` (frontend + worker), `npm run check:assets`, `npm run build:demo`, and
-`npm run build` (standard production build into `dist/`).
+`npm run typecheck` (frontend + worker), `npm run check:assets`, `npm run icons:generate`
+(regenerates `public/` favicons, Apple Touch Icon, manifest icons, and `og-image.png` from the
+Strawberry Cloud Matcha illustration using a local Chrome/Chromium/Edge binary; set `CHROME_PATH`
+if needed), `npm run build:demo`, and `npm run build` (standard production build into `dist/`).
 
 ## 2. Configure Cloudflare
 

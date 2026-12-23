@@ -156,6 +156,16 @@ export function createFrameSequence(
       frames[idx] = undefined;
       resident.delete(idx);
       requested.delete(idx);
+      // Remove from session cache too if no other resident index shares the same deduplicated URL
+      const evictedUrl = urls[idx];
+      let shared = false;
+      for (const other of resident) {
+        if (urls[other] === evictedUrl) {
+          shared = true;
+          break;
+        }
+      }
+      if (!shared) decodedCache.delete(evictedUrl);
     }
   }
 
@@ -166,9 +176,13 @@ export function createFrameSequence(
     const img = frames[idx];
     if (!img) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.round((cssW || canvas.clientWidth) * dpr);
-    const ch = Math.round((cssH || canvas.clientHeight) * dpr);
-    if (!cw || !ch) return;
+    const rawCw = Math.round((cssW || canvas.clientWidth) * dpr);
+    const rawCh = Math.round((cssH || canvas.clientHeight) * dpr);
+    if (!rawCw || !rawCh) return;
+    // Never allocate a canvas backing store larger than the source frame's native pixels (saves GPU RAM on 2x iPads with zero quality loss)
+    const down = Math.min(1, img.naturalWidth / rawCw, img.naturalHeight / rawCh);
+    const cw = Math.max(1, Math.round(rawCw * down));
+    const ch = Math.max(1, Math.round(rawCh * down));
     const size = cw + 'x' + ch;
     if (!force && idx === drawnIndex && size === drawnSize) return;
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -326,6 +340,22 @@ export function createFrameSequence(
           f.onload = f.onerror = null;
         }
       });
+      frames.fill(undefined);
+      resident.clear();
+      requested.clear();
+      // Release GPU canvas backing store immediately when navigating away from the hero
+      canvas.width = 0;
+      canvas.height = 0;
+      // On memory-constrained viewports (phone / iPad portrait), release cached frames on unmount except frame 0 & final frame
+      if (maxResidentFrames > 0 && n > 0) {
+        const keepFirst = urls[0];
+        const keepLast = urls[n - 1];
+        for (const key of Array.from(decodedCache.keys())) {
+          if (key !== keepFirst && key !== keepLast) {
+            decodedCache.delete(key);
+          }
+        }
+      }
     },
   };
 }

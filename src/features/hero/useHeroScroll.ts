@@ -179,8 +179,8 @@ export function useHeroScroll(
           singleFrameOnly: reduced,
           startEngaged: true,
           initialFrame0: posterRef.current,
-          fetchWindowRadius: isPhone ? 18 : 28,
-          maxResidentFrames: isPhone ? 64 : isTabletPortrait ? 96 : 0,
+          fetchWindowRadius: isPhone ? 18 : isTabletPortrait ? 14 : 28,
+          maxResidentFrames: isPhone ? 64 : isTabletPortrait ? 52 : 0,
           onReady: (pct) => {
             if (loader) loader.textContent = pct < 100 ? `Loading · ${pct}%` : '';
           },
