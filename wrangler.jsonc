@@ -59,6 +59,15 @@
     //   npm run build:demo && npx wrangler deploy --env demo
     "demo": {
       "name": "art-of-matcha-demo",
+      // Branch previews must use the same isolated, credential-free demo configuration.
+      "previews": {
+        "vars": {
+          "APP_ENV": "production",
+          "PUBLIC_DEMO_MODE": "true",
+          "SQUARE_ENVIRONMENT": "sandbox",
+          "ALLOWED_ORIGINS": ""
+        }
+      },
       "vars": {
         "APP_ENV": "production",
         "PUBLIC_DEMO_MODE": "true",
